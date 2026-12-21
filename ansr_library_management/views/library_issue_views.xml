@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Issue List View -->
+    <record id="view_library_issue_list" model="ir.ui.view">
+        <field name="name">library.issue.list</field>
+        <field name="model">library.issue</field>
+        <field name="arch" type="xml">
+            <list string="Book Issues"
+                  decoration-danger="is_overdue"
+                  decoration-success="state == 'returned'"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-warning="state == 'issued' and not is_overdue">
+                <field name="name"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+                <field name="issue_date"/>
+                <field name="due_date"/>
+                <field name="return_date"/>
+                <field name="overdue_days"/>
+                <field name="fine_amount"/>
+                <field name="fine_state"
+                       widget="badge"
+                       optional="show"
+                       decoration-warning="fine_state == 'unpaid'"
+                       decoration-success="fine_state == 'paid'"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Issue Form View -->
+    <record id="view_library_issue_form" model="ir.ui.view">
+        <field name="name">library.issue.form</field>
+        <field name="model">library.issue</field>
+        <field name="arch" type="xml">
+            <form string="Book Issue">
+
+                <header>
+                    <button name="action_issue"
+                            string="Issue Book"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_return"
+                            string="Return Book"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'issued'"/>
+
+                    <button name="action_renew"
+                            string="Renew"
+                            type="object"
+                            invisible="state != 'issued' or is_overdue"/>
+
+                    <button name="action_collect_fine"
+                            string="Collect Fine"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'returned' or fine_state != 'unpaid'"/>
+
+                    <button name="action_waive_fine"
+                            string="Waive Fine"
+                            type="object"
+                            groups="ansr_library_management.group_library_manager"
+                            confirm="Waive this fine? The member will not have to pay it."
+                            invisible="state != 'returned' or fine_state != 'unpaid'"/>
+
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_set_draft"
+                            string="Set to Draft"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,issued,returned"/>
+                </header>
+
+                <sheet>
+                    <widget name="web_ribbon"
+                            title="Overdue"
+                            bg_color="text-bg-danger"
+                            invisible="not is_overdue"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Issue Information">
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="book_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="member_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="issue_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="due_date"
+                                   readonly="state not in ('draft', 'issued')"/>
+                            <field name="renew_count"
+                                   invisible="state == 'draft'"/>
+                        </group>
+
+                        <group string="Return and Fine">
+                            <field name="return_date"/>
+                            <field name="overdue_days"/>
+                            <field name="fine_per_day"
+                                   readonly="state in ('returned', 'cancelled')"/>
+                            <field name="fine_amount"/>
+                            <field name="fine_state"
+                                   invisible="state != 'returned'"/>
+                            <field name="fine_paid_date"
+                                   invisible="fine_state not in ('paid', 'waived')"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Issue Search View -->
+    <record id="view_library_issue_search" model="ir.ui.view">
+        <field name="name">library.issue.search</field>
+        <field name="model">library.issue</field>
+        <field name="arch" type="xml">
+            <search string="Search Book Issues">
+
+                <field name="name"/>
+                <field name="book_id"/>
+                <field name="member_id"/>
+
+                <separator/>
+
+                <filter name="draft"
+                        string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="issued"
+                        string="Issued"
+                        domain="[('state', '=', 'issued')]"/>
+
+                <filter name="returned"
+                        string="Returned"
+                        domain="[('state', '=', 'returned')]"/>
+
+                <separator/>
+
+                <filter name="overdue"
+                        string="Overdue"
+                        domain="[('is_overdue', '=', True)]"/>
+
+                <filter name="due_soon"
+                        string="Due in 3 Days"
+                        domain="[('state', '=', 'issued'),
+                                 ('due_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('due_date', '&lt;=', (context_today() + relativedelta(days=3)).strftime('%Y-%m-%d'))]"/>
+
+                <filter name="unpaid_fines"
+                        string="Unpaid Fines"
+                        domain="[('fine_state', '=', 'unpaid')]"/>
+
+                <group>
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_member"
+                            string="Member"
+                            context="{'group_by': 'member_id'}"/>
+
+                    <filter name="group_book"
+                            string="Book"
+                            context="{'group_by': 'book_id'}"/>
+
+                    <filter name="group_issue_month"
+                            string="Issue Month"
+                            context="{'group_by': 'issue_date:month'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <!-- Issue Action -->
+    <record id="action_library_issue" model="ir.actions.act_window">
+        <field name="name">Book Issues</field>
+        <field name="res_model">library.issue</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_issue_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Issue your first book
+            </p>
+            <p>
+                Create an issue, pick the book and the member, then press
+                Issue Book. The due date follows your lending rules.
+            </p>
+        </field>
+    </record>
+
+</odoo>

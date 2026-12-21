@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Main Library Menu -->
+    <menuitem
+        id="menu_library_root"
+        name="Library Management"
+        sequence="10"
+        web_icon="ansr_library_management,static/description/icon.png"
+        groups="ansr_library_management.group_library_user"
+    />
+
+    <!-- Dashboard -->
+    <menuitem
+        id="menu_library_dashboard"
+        name="Dashboard"
+        parent="menu_library_root"
+        action="action_library_dashboard"
+        sequence="5"
+    />
+
+    <!-- Library Operations -->
+    <menuitem
+        id="menu_library_operations"
+        name="Library Operations"
+        parent="menu_library_root"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_library_books"
+        name="Books"
+        parent="menu_library_operations"
+        action="action_library_book"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_library_members"
+        name="Members"
+        parent="menu_library_operations"
+        action="action_library_member"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_library_issues"
+        name="Book Issues"
+        parent="menu_library_operations"
+        action="action_library_issue"
+        sequence="30"
+    />
+
+    <!-- Library Configuration -->
+    <menuitem
+        id="menu_library_configuration"
+        name="Configuration"
+        parent="menu_library_root"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_library_categories"
+        name="Categories"
+        parent="menu_library_configuration"
+        action="action_library_category"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_library_authors"
+        name="Authors"
+        parent="menu_library_configuration"
+        action="action_library_author"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_library_publishers"
+        name="Publishers"
+        parent="menu_library_configuration"
+        action="action_library_publisher"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_library_settings"
+        name="Library Rules"
+        parent="menu_library_configuration"
+        action="action_library_settings"
+        sequence="40"
+        groups="ansr_library_management.group_library_manager"
+    />
+
+</odoo>

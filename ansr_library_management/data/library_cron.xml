@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <!--
+        Emails members about overdue books once a day (respecting the reminder
+        interval in Library Rules). Switched off by default: enable it under
+        Settings > Technical > Scheduled Actions once outgoing mail is set up.
+    -->
+    <record id="cron_library_overdue_reminders" model="ir.cron">
+        <field name="name">Library: Send Overdue Reminders</field>
+        <field name="model_id" ref="model_library_issue"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_overdue_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

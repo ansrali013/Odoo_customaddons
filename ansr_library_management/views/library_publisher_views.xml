@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Publisher List View -->
+    <record id="view_library_publisher_list" model="ir.ui.view">
+        <field name="name">library.publisher.list</field>
+        <field name="model">library.publisher</field>
+        <field name="arch" type="xml">
+            <list string="Publishers">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="website"/>
+                <field name="book_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Publisher Form View -->
+    <record id="view_library_publisher_form" model="ir.ui.view">
+        <field name="name">library.publisher.form</field>
+        <field name="model">library.publisher</field>
+        <field name="arch" type="xml">
+            <form string="Publisher">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Publisher Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="website"/>
+                        </group>
+                        <group>
+                            <field name="book_count"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Address">
+                            <field name="address"/>
+                        </page>
+
+                        <page string="Published Books">
+                            <field name="book_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="isbn"/>
+                                    <field name="category_id"/>
+                                    <field name="author_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Publisher Action -->
+    <record id="action_library_publisher" model="ir.actions.act_window">
+        <field name="name">Publishers</field>
+        <field name="res_model">library.publisher</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

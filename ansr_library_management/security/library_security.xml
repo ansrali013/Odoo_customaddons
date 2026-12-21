@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Library User Group -->
+    <record id="group_library_user" model="res.groups">
+        <field name="name">Library User</field>
+        <field name="implied_ids"
+               eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Library Manager Group -->
+    <record id="group_library_manager" model="res.groups">
+        <field name="name">Library Manager</field>
+        <field name="implied_ids"
+               eval="[(4, ref('ansr_library_management.group_library_user'))]"/>
+    </record>
+
+
+    <!-- Administrators automatically get full library rights -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids"
+               eval="[(4, ref('ansr_library_management.group_library_manager'))]"/>
+    </record>
+
+</odoo>

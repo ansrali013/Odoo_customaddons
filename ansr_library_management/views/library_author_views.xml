@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Author List View -->
+    <record id="view_library_author_list" model="ir.ui.view">
+        <field name="name">library.author.list</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <list string="Authors">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="country"/>
+                <field name="book_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Author Form View -->
+    <record id="view_library_author_form" model="ir.ui.view">
+        <field name="name">library.author.form</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <form string="Author">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Author Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="email"/>
+                            <field name="country"/>
+                        </group>
+                        <group>
+                            <field name="book_count"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Biography">
+                            <field name="biography"/>
+                        </page>
+
+                        <page string="Books">
+                            <field name="book_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="isbn"/>
+                                    <field name="category_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Author Action -->
+    <record id="action_library_author" model="ir.actions.act_window">
+        <field name="name">Authors</field>
+        <field name="res_model">library.author</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <!-- Default lending rules (edit them from Configuration > Library Rules) -->
+    <record id="library_settings_default" model="library.settings">
+        <field name="name">Library Rules</field>
+        <field name="loan_days">14</field>
+        <field name="max_books_per_member">3</field>
+        <field name="max_renewals">2</field>
+        <field name="fine_per_day">10.0</field>
+        <field name="block_unpaid_fines" eval="True"/>
+        <field name="reminder_interval_days">7</field>
+    </record>
+
+</odoo>

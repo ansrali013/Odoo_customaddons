@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="ansr_library_management.LibraryDashboard">
+        <div class="o_library_dashboard">
+
+            <!-- Header -->
+            <header class="lib-header">
+                <div class="lib-brand">
+                    <img class="lib-logo" alt="Library logo"
+                         src="/ansr_library_management/static/src/img/logo.png"/>
+                    <div class="lib-title">
+                        <h1>Library Management</h1>
+                        <p>
+                            Circulation overview
+                            <span t-if="this.state.lastUpdated" class="lib-updated">
+                                Updated at <t t-out="this.state.lastUpdated"/>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lib-controls">
+                    <div class="lib-period" role="group" aria-label="Reporting period">
+                        <t t-foreach="this.periods" t-as="days" t-key="days">
+                            <button type="button"
+                                    t-att-class="{ active: this.state.period === days }"
+                                    t-att-aria-pressed="this.state.period === days"
+                                    t-on-click="() => this.setPeriod(days)">
+                                <t t-out="days"/> days
+                            </button>
+                        </t>
+                    </div>
+
+                    <button type="button" class="lib-btn-ghost"
+                            t-att-disabled="this.state.refreshing"
+                            t-on-click="() => this.loadDashboardData()">
+                        <i class="fa fa-refresh" t-att-class="{ 'fa-spin': this.state.refreshing }"/>
+                        Refresh
+                    </button>
+
+                    <button type="button" class="lib-btn-gold"
+                            t-on-click="() => this.newIssue()">
+                        <i class="fa fa-plus"/>
+                        New issue
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading -->
+            <t t-if="this.state.loading">
+                <div class="lib-loading">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p>Loading dashboard data</p>
+                </div>
+            </t>
+
+            <!-- Error -->
+            <t t-elif="this.state.error">
+                <div class="lib-error" role="alert">
+                    <strong>The dashboard could not load.</strong>
+                    <span>Check your connection and select Refresh to try again.</span>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div t-att-class="{ 'lib-body': true, 'is-refreshing': this.state.refreshing }">
+
+                    <!-- Navigation and quick actions -->
+                    <nav class="lib-nav" aria-label="Library sections">
+                        <button type="button" t-on-click="() => this.openBooks()">
+                            <i class="fa fa-book"/> Books
+                            <b><t t-out="this.state.data.totals.titles"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openMembers()">
+                            <i class="fa fa-users"/> Members
+                            <b><t t-out="this.state.data.totals.members"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openIssues()">
+                            <i class="fa fa-exchange"/> Issues
+                            <b><t t-out="this.state.data.totals.issues"/></b>
+                        </button>
+                        <span class="lib-nav-spacer"/>
+                        <button type="button" class="lib-nav-add" t-on-click="() => this.newBook()">
+                            <i class="fa fa-plus"/> Add book
+                        </button>
+                        <button type="button" class="lib-nav-add" t-on-click="() => this.newMember()">
+                            <i class="fa fa-plus"/> Add member
+                        </button>
+                    </nav>
+
+                    <!-- Key figures -->
+                    <section class="lib-kpis">
+                        <button type="button" class="lib-kpi" t-on-click="() => this.openBooks()">
+                            <span class="kpi-icon"><i class="fa fa-book"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.copies"/></span>
+                            <span class="kpi-label">Copies in the collection</span>
+                        </button>
+                        <button type="button" class="lib-kpi kpi-green" t-on-click="() => this.openAvailableBooks()">
+                            <span class="kpi-icon"><i class="fa fa-check"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.available"/></span>
+                            <span class="kpi-label">Copies available</span>
+                        </button>
+                        <button type="button" class="lib-kpi" t-on-click="() => this.openOnLoan()">
+                            <span class="kpi-icon"><i class="fa fa-exchange"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.on_loan"/></span>
+                            <span class="kpi-label">Books on loan</span>
+                        </button>
+                        <button type="button" class="lib-kpi kpi-danger" t-on-click="() => this.openOverdue()">
+                            <span class="kpi-icon"><i class="fa fa-exclamation-triangle"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.overdue"/></span>
+                            <span class="kpi-label">Overdue books</span>
+                        </button>
+                        <button type="button" class="lib-kpi" t-on-click="() => this.openDueSoon()">
+                            <span class="kpi-icon"><i class="fa fa-clock-o"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.due_soon"/></span>
+                            <span class="kpi-label">Due in 3 days</span>
+                        </button>
+                        <button type="button" class="lib-kpi" t-on-click="() => this.openUnpaidFines()">
+                            <span class="kpi-icon"><i class="fa fa-money"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.fines.unpaid)"/></span>
+                            <span class="kpi-label">Fines awaiting payment</span>
+                        </button>
+                    </section>
+
+                    <!-- Circulation + collection status -->
+                    <section class="lib-hero">
+
+                        <div class="lib-panel lib-panel-gold">
+                            <div class="lib-panel-head">
+                                <h3>Circulation</h3>
+                                <span class="lib-muted">
+                                    Last <t t-out="this.state.data.period.days"/> days
+                                </span>
+                            </div>
+
+                            <div class="lib-totals">
+                                <div>
+                                    <span class="total-value"><t t-out="this.state.data.period.issued"/></span>
+                                    <span class="lib-muted">books issued</span>
+                                </div>
+                                <div>
+                                    <span class="total-value total-green"><t t-out="this.state.data.period.returned"/></span>
+                                    <span class="lib-muted">books returned</span>
+                                </div>
+                                <div>
+                                    <span class="total-value"><t t-out="this.state.data.period.new_members"/></span>
+                                    <span class="lib-muted">new members</span>
+                                </div>
+                            </div>
+
+                            <svg class="lib-chart" viewBox="0 0 720 240"
+                                 preserveAspectRatio="xMidYMid meet"
+                                 role="img" aria-label="Books issued and returned per day">
+                                <t t-foreach="this.state.chart.ticks" t-as="tick" t-key="tick_index">
+                                    <line class="grid-line" x1="40" t-att-y1="tick.y" x2="712" t-att-y2="tick.y"/>
+                                    <text class="axis-label" x="34" t-att-y="tick.y + 4" text-anchor="end">
+                                        <t t-out="tick.label"/>
+                                    </text>
+                                </t>
+
+                                <t t-foreach="this.state.chart.bars" t-as="bar" t-key="bar_index">
+                                    <g class="bar-group">
+                                        <title><t t-out="bar.title"/></title>
+                                        <rect class="bar-hit" t-att-x="bar.slotX" t-att-y="this.state.chart.plotTop"
+                                              t-att-width="bar.slotW" t-att-height="this.state.chart.plotHeight"/>
+                                        <rect class="bar-issued" t-att-x="bar.xIssued" t-att-y="bar.yIssued"
+                                              t-att-width="bar.w" t-att-height="bar.hIssued" rx="1.5"/>
+                                        <rect class="bar-returned" t-att-x="bar.xReturned" t-att-y="bar.yReturned"
+                                              t-att-width="bar.w" t-att-height="bar.hReturned" rx="1.5"/>
+                                    </g>
+                                </t>
+
+                                <t t-foreach="this.state.chart.labels" t-as="lbl" t-key="lbl_index">
+                                    <text class="axis-label" t-att-x="lbl.x" y="234" text-anchor="middle">
+                                        <t t-out="lbl.text"/>
+                                    </text>
+                                </t>
+                            </svg>
+
+                            <div class="lib-legend-row">
+                                <span><i class="swatch swatch-gold"/> Issued</span>
+                                <span><i class="swatch swatch-green"/> Returned</span>
+                            </div>
+                        </div>
+
+                        <div class="lib-panel">
+                            <div class="lib-panel-head">
+                                <h3>Collection status</h3>
+                            </div>
+
+                            <div class="lib-donut-wrap">
+                                <svg class="lib-donut" viewBox="0 0 140 140" role="img"
+                                     aria-label="Copies by status">
+                                    <circle class="donut-track" cx="70" cy="70" r="52"/>
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <circle class="donut-seg" cx="70" cy="70" r="52"
+                                                t-att-stroke="seg.color"
+                                                t-att-stroke-dasharray="seg.dasharray"
+                                                t-att-stroke-dashoffset="seg.offset"
+                                                transform="rotate(-90 70 70)"/>
+                                    </t>
+                                    <text class="donut-total" x="70" y="68" text-anchor="middle">
+                                        <t t-out="this.state.data.totals.copies"/>
+                                    </text>
+                                    <text class="donut-caption" x="70" y="86" text-anchor="middle">copies</text>
+                                </svg>
+
+                                <ul class="lib-legend">
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <li>
+                                            <i class="swatch" t-att-style="'background:' + seg.color"/>
+                                            <span><t t-out="seg.label"/></span>
+                                            <b><t t-out="seg.value"/></b>
+                                        </li>
+                                    </t>
+                                </ul>
+                            </div>
+
+                            <p class="lib-accruing" t-if="this.state.data.fines.accruing">
+                                Overdue books are accruing
+                                <strong><t t-out="this.formatMoney(this.state.data.fines.accruing)"/></strong>
+                                in fines.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Overdue + most borrowed -->
+                    <section class="lib-split">
+
+                        <div class="lib-panel">
+                            <div class="lib-panel-head">
+                                <h3>Overdue now</h3>
+                                <button type="button" class="lib-link" t-on-click="() => this.openOverdue()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.overdue.length">
+                                <p class="lib-empty">
+                                    Nothing is overdue. Every borrowed book is within its loan period.
+                                </p>
+                            </t>
+
+                            <ul class="lib-rows">
+                                <t t-foreach="this.state.data.overdue" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="lib-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openIssue(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, row.id)">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.book"/></span>
+                                                <span class="row-sub"><t t-out="row.member"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="pill pill-danger">
+                                                    <t t-out="row.days"/> days late
+                                                </span>
+                                                <span class="row-sub">
+                                                    Fine <t t-out="this.formatMoney(row.fine)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+
+                        <div class="lib-panel">
+                            <div class="lib-panel-head">
+                                <h3>Most borrowed</h3>
+                                <span class="lib-muted">
+                                    Last <t t-out="this.state.data.period.days"/> days
+                                </span>
+                            </div>
+
+                            <t t-if="!this.state.popular.length">
+                                <p class="lib-empty">
+                                    No books were issued in this period yet.
+                                </p>
+                            </t>
+
+                            <ol class="lib-top">
+                                <t t-foreach="this.state.popular" t-as="book" t-key="book.name">
+                                    <li>
+                                        <div class="top-line">
+                                            <span class="top-name"><t t-out="book.name"/></span>
+                                            <span class="top-count"><t t-out="book.count"/> issues</span>
+                                        </div>
+                                        <div class="top-track">
+                                            <span class="top-fill" t-att-style="'width:' + book.pct + '%'"/>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Categories + recent activity -->
+                    <section class="lib-split">
+
+                        <div class="lib-panel">
+                            <div class="lib-panel-head">
+                                <h3>Collection by category</h3>
+                                <span class="lib-muted">Copies</span>
+                            </div>
+
+                            <t t-if="!this.state.categories.length">
+                                <p class="lib-empty">
+                                    Add books to see how your collection is spread across categories.
+                                </p>
+                            </t>
+
+                            <ol class="lib-top">
+                                <t t-foreach="this.state.categories" t-as="cat" t-key="cat.name">
+                                    <li>
+                                        <div class="top-line">
+                                            <span class="top-name"><t t-out="cat.name"/></span>
+                                            <span class="top-count">
+                                                <t t-out="cat.copies"/> copies in <t t-out="cat.titles"/> titles
+                                            </span>
+                                        </div>
+                                        <div class="top-track">
+                                            <span class="top-fill top-fill-green" t-att-style="'width:' + cat.pct + '%'"/>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+
+                        <div class="lib-panel">
+                            <div class="lib-panel-head">
+                                <h3>Recent activity</h3>
+                                <button type="button" class="lib-link" t-on-click="() => this.openIssues()">
+                                    All issues
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.recent.length">
+                                <p class="lib-empty">
+                                    No activity yet. Issue a book to get started.
+                                </p>
+                            </t>
+
+                            <ul class="lib-rows">
+                                <t t-foreach="this.state.data.recent" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="lib-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openIssue(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, row.id)">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.book"/></span>
+                                                <span class="row-sub"><t t-out="row.member"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span t-att-class="'pill pill-' + row.state">
+                                                    <t t-out="this.activityLabel(row.state)"/>
+                                                </span>
+                                                <span class="row-sub"><t t-out="this.formatDate(row.date)"/></span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </section>
+
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

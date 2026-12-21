@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Library Rules Form -->
+    <record id="view_library_settings_form" model="ir.ui.view">
+        <field name="name">library.settings.form</field>
+        <field name="model">library.settings</field>
+        <field name="arch" type="xml">
+            <form string="Library Rules" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Library Rules</h1>
+                    </div>
+
+                    <group>
+                        <group string="Lending">
+                            <field name="loan_days"/>
+                            <field name="max_books_per_member"/>
+                            <field name="max_renewals"/>
+                        </group>
+
+                        <group string="Fines and Reminders">
+                            <field name="fine_per_day"/>
+                            <field name="block_unpaid_fines"/>
+                            <field name="reminder_interval_days"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Opens the single settings record directly -->
+    <record id="action_library_settings" model="ir.actions.act_window">
+        <field name="name">Library Rules</field>
+        <field name="res_model">library.settings</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="library_settings_default"/>
+    </record>
+
+</odoo>

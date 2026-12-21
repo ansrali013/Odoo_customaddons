@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Book List View -->
+    <record id="view_library_book_list" model="ir.ui.view">
+        <field name="name">library.book.list</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <list string="Library Books"
+                  decoration-danger="available_copies == 0">
+                <field name="name"/>
+                <field name="isbn"/>
+                <field name="category_id"/>
+                <field name="author_id"/>
+                <field name="publisher_id" optional="hide"/>
+                <field name="shelf_location" optional="show"/>
+                <field name="total_copies"/>
+                <field name="available_copies"/>
+                <field name="issued_copies"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Book Form View -->
+    <record id="view_library_book_form" model="ir.ui.view">
+        <field name="name">library.book.form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <form string="Library Book">
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_active_issues"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-book">
+                            <field name="issued_copies"
+                                   widget="statinfo"
+                                   string="On Loan"/>
+                        </button>
+                        <button name="action_view_issues"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-exchange">
+                            <field name="issue_count"
+                                   widget="statinfo"
+                                   string="All Issues"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon"
+                            title="Archived"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+
+                    <field name="book_image"
+                           widget="image"
+                           class="oe_avatar"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"
+                                   placeholder="Enter Book Title"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Book Information">
+                            <field name="isbn"/>
+                            <field name="category_id"/>
+                            <field name="author_id"/>
+                            <field name="publisher_id"/>
+                            <field name="publication_date"/>
+                            <field name="edition"/>
+                            <field name="language"/>
+                            <field name="pages"/>
+                        </group>
+
+                        <group string="Inventory">
+                            <field name="total_copies"/>
+                            <field name="available_copies"/>
+                            <field name="issued_copies"/>
+                            <field name="shelf_location"/>
+                            <field name="purchase_price"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Issue History" name="issues">
+                            <field name="issue_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="member_id"/>
+                                    <field name="issue_date"/>
+                                    <field name="due_date"/>
+                                    <field name="return_date"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Book Search View -->
+    <record id="view_library_book_search" model="ir.ui.view">
+        <field name="name">library.book.search</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Search Books">
+
+                <field name="name"/>
+                <field name="isbn"/>
+                <field name="category_id"/>
+                <field name="author_id"/>
+                <field name="publisher_id"/>
+                <field name="shelf_location"/>
+
+                <separator/>
+
+                <filter name="available"
+                        string="Available Books"
+                        domain="[('available_copies', '&gt;', 0)]"/>
+
+                <filter name="unavailable"
+                        string="All Copies on Loan"
+                        domain="[('available_copies', '=', 0)]"/>
+
+                <separator/>
+
+                <filter name="archived"
+                        string="Archived"
+                        domain="[('active', '=', False)]"/>
+
+                <group>
+                    <filter name="group_category"
+                            string="Category"
+                            context="{'group_by': 'category_id'}"/>
+
+                    <filter name="group_author"
+                            string="Author"
+                            context="{'group_by': 'author_id'}"/>
+
+                    <filter name="group_publisher"
+                            string="Publisher"
+                            context="{'group_by': 'publisher_id'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <!-- Book Action -->
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Books</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_book_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first book
+            </p>
+            <p>
+                Books are the titles of your collection. Stock is calculated
+                automatically from the copies you own and the copies on loan.
+            </p>
+        </field>
+    </record>
+
+</odoo>
