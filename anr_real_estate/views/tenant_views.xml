@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Tenant List View -->
+    <record id="view_real_estate_tenant_list" model="ir.ui.view">
+        <field name="name">real.estate.tenant.list</field>
+        <field name="model">real.estate.tenant</field>
+        <field name="arch" type="xml">
+            <list string="Tenants">
+                <field name="tenant_code"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="mobile"/>
+                <field name="city"/>
+                <field name="date_of_birth"/>
+                <field name="agreement_count"/>
+                <field name="outstanding_balance" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Tenant Form View -->
+    <record id="view_real_estate_tenant_form" model="ir.ui.view">
+        <field name="name">real.estate.tenant.form</field>
+        <field name="model">real.estate.tenant</field>
+        <field name="arch" type="xml">
+            <form string="Tenant">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_agreements"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <field name="active_agreement_count"
+                                   widget="statinfo"
+                                   string="Active Agreements"/>
+                        </button>
+                        <button name="action_view_unpaid_rent"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money">
+                            <field name="outstanding_balance"
+                                   widget="statinfo"
+                                   string="Unpaid Rent"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Tenant Name"/>
+                        </h1>
+                        <h3>
+                            <field name="tenant_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Contact Information">
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                        </group>
+
+                        <group string="Personal Information">
+                            <field name="date_of_birth"/>
+                            <field name="identity_number"/>
+                        </group>
+                    </group>
+
+                    <group string="Address">
+                        <group>
+                            <field name="street"/>
+                            <field name="city"/>
+                        </group>
+                        <group>
+                            <field name="country_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="agreement_count" readonly="1"/>
+                        <field name="outstanding_balance"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Rental Agreements">
+                            <field name="agreement_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="property_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="monthly_rent"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tenant Action -->
+    <record id="action_real_estate_tenant" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">real.estate.tenant</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

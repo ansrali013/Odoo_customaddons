@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Property List View -->
+    <record id="view_real_estate_property_list" model="ir.ui.view">
+        <field name="name">real.estate.property.list</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <list string="Properties"
+                  decoration-muted="property_status == 'sold'">
+                <field name="property_code"/>
+                <field name="name"/>
+                <field name="property_type_id"/>
+                <field name="property_for"/>
+                <field name="city"/>
+                <field name="rent_price"/>
+                <field name="sale_price"/>
+                <field name="property_status"
+                       widget="badge"
+                       decoration-success="property_status == 'available'"
+                       decoration-info="property_status == 'rented'"
+                       decoration-warning="property_status == 'maintenance'"
+                       decoration-muted="property_status == 'sold'"/>
+                <field name="owner_id"/>
+                <field name="agent_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Property Form View -->
+    <record id="view_real_estate_property_form" model="ir.ui.view">
+        <field name="name">real.estate.property.form</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <header>
+                    <button name="action_mark_sold"
+                            string="Mark as Sold"
+                            type="object"
+                            class="btn-primary"
+                            invisible="property_for == 'rent' or property_status in ('sold', 'rented')"/>
+
+                    <button name="action_reopen"
+                            string="Reopen"
+                            type="object"
+                            groups="anr_real_estate.group_real_estate_manager"
+                            confirm="Reopen this property? The sale details will be cleared."
+                            invisible="property_status != 'sold'"/>
+
+                    <field name="property_status" widget="statusbar"
+                           statusbar_visible="available,rented,sold,maintenance"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_agreements"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <field name="agreement_count"
+                                   widget="statinfo"
+                                   string="Agreements"/>
+                        </button>
+                        <button name="action_view_maintenance"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-wrench">
+                            <field name="open_maintenance_count"
+                                   widget="statinfo"
+                                   string="Open Requests"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon"
+                            title="Sold"
+                            bg_color="text-bg-secondary"
+                            invisible="property_status != 'sold'"/>
+
+                    <field name="property_image" widget="image"
+                           class="oe_avatar"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                        <h3>
+                            <field name="property_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Property Details">
+                            <field name="property_type_id"/>
+                            <field name="property_for"/>
+                            <field name="bedrooms"/>
+                            <field name="bathrooms"/>
+                            <field name="area"/>
+                        </group>
+
+                        <group string="Ownership">
+                            <field name="owner_id"/>
+                            <field name="agent_id"/>
+                            <field name="current_tenant_id"
+                                   invisible="not current_tenant_id"/>
+                            <field name="current_agreement_id"
+                                   invisible="not current_agreement_id"/>
+                        </group>
+                    </group>
+
+                    <group string="Address">
+                        <group>
+                            <field name="street"/>
+                            <field name="city"/>
+                            <field name="state_id"/>
+                        </group>
+                        <group>
+                            <field name="country_id"/>
+                            <field name="zip_code"/>
+                        </group>
+                    </group>
+
+                    <group string="Pricing">
+                        <group>
+                            <field name="rent_price"/>
+                        </group>
+                        <group>
+                            <field name="sale_price"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Sale" name="sale"
+                              invisible="property_for == 'rent'">
+                            <group>
+                                <group>
+                                    <field name="buyer_id"
+                                           readonly="property_status == 'sold'"/>
+                                    <field name="sold_price"
+                                           readonly="property_status == 'sold'"/>
+                                </group>
+                                <group>
+                                    <field name="sold_date"/>
+                                    <field name="commission_amount"
+                                           invisible="property_status != 'sold'"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Agreements" name="agreements">
+                            <field name="agreement_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="monthly_rent"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Maintenance" name="maintenance">
+                            <group>
+                                <field name="maintenance_cost_total"/>
+                            </group>
+                            <field name="maintenance_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="request_date"/>
+                                    <field name="maintenance_type"/>
+                                    <field name="priority"/>
+                                    <field name="cost"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Property Search View -->
+    <record id="view_real_estate_property_search" model="ir.ui.view">
+        <field name="name">real.estate.property.search</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('property_code', 'ilike', self)]"/>
+                <field name="property_type_id"/>
+                <field name="city"/>
+                <field name="owner_id"/>
+                <field name="agent_id"/>
+
+                <separator/>
+
+                <filter name="available"
+                        string="Available"
+                        domain="[('property_status','=','available')]"/>
+
+                <filter name="rented"
+                        string="Rented"
+                        domain="[('property_status','=','rented')]"/>
+
+                <filter name="maintenance"
+                        string="Under Maintenance"
+                        domain="[('property_status','=','maintenance')]"/>
+
+                <filter name="sold"
+                        string="Sold"
+                        domain="[('property_status','=','sold')]"/>
+
+                <separator/>
+
+                <filter name="for_rent"
+                        string="For Rent"
+                        domain="[('property_for','in',('rent','both'))]"/>
+
+                <filter name="for_sale"
+                        string="For Sale"
+                        domain="[('property_for','in',('sale','both'))]"/>
+
+                <separator/>
+
+                <filter name="archived"
+                        string="Archived"
+                        domain="[('active','=',False)]"/>
+
+                <group>
+                    <filter name="group_by_type"
+                            string="Property Type"
+                            context="{'group_by':'property_type_id'}"/>
+
+                    <filter name="group_by_status"
+                            string="Status"
+                            context="{'group_by':'property_status'}"/>
+
+                    <filter name="group_by_city"
+                            string="City"
+                            context="{'group_by':'city'}"/>
+
+                    <filter name="group_by_owner"
+                            string="Owner"
+                            context="{'group_by':'owner_id'}"/>
+
+                    <filter name="group_by_agent"
+                            string="Agent"
+                            context="{'group_by':'agent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Property Action -->
+    <record id="action_real_estate_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real.estate.property</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_real_estate_property_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first property
+            </p>
+            <p>
+                Properties move between Available, Rented and Under
+                Maintenance on their own as agreements and maintenance
+                requests change.
+            </p>
+        </field>
+    </record>
+
+</odoo>

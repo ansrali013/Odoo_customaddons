@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="seq_real_estate_property" model="ir.sequence">
+        <field name="name">Property Sequence</field>
+        <field name="code">real.estate.property</field>
+        <field name="prefix">PROP/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_owner" model="ir.sequence">
+        <field name="name">Property Owner Sequence</field>
+        <field name="code">real.estate.owner</field>
+        <field name="prefix">OWN/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_tenant" model="ir.sequence">
+        <field name="name">Tenant Sequence</field>
+        <field name="code">real.estate.tenant</field>
+        <field name="prefix">TEN/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_agent" model="ir.sequence">
+        <field name="name">Agent Sequence</field>
+        <field name="code">real.estate.agent</field>
+        <field name="prefix">AGT/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_agreement" model="ir.sequence">
+        <field name="name">Rental Agreement Sequence</field>
+        <field name="code">real.estate.rental.agreement</field>
+        <field name="prefix">AGR/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_payment" model="ir.sequence">
+        <field name="name">Rent Payment Sequence</field>
+        <field name="code">real.estate.rent.payment</field>
+        <field name="prefix">PAY/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_real_estate_maintenance" model="ir.sequence">
+        <field name="name">Maintenance Sequence</field>
+        <field name="code">real.estate.maintenance</field>
+        <field name="prefix">MNT/</field>
+        <field name="padding">5</field>
+    </record>
+
+</odoo>

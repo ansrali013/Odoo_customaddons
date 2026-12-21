@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Rent Payment List View -->
+    <record id="view_real_estate_payment_list" model="ir.ui.view">
+        <field name="name">real.estate.rent.payment.list</field>
+        <field name="model">real.estate.rent.payment</field>
+        <field name="arch" type="xml">
+            <list string="Rent Payments"
+                  decoration-danger="is_overdue"
+                  decoration-success="state == 'paid'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="agreement_id"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="due_date"/>
+                <field name="amount_due" sum="Total Due"/>
+                <field name="amount_paid" sum="Total Paid"/>
+                <field name="remaining_amount" sum="Total Remaining"/>
+                <field name="days_overdue" optional="show"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'paid'"
+                       decoration-warning="state == 'partial'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Rent Payment Form View -->
+    <record id="view_real_estate_payment_form" model="ir.ui.view">
+        <field name="name">real.estate.rent.payment.form</field>
+        <field name="model">real.estate.rent.payment</field>
+        <field name="arch" type="xml">
+            <form string="Rent Payment">
+
+                <header>
+                    <button name="action_register_payment"
+                            string="Register Payment"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state not in ('draft', 'partial')"/>
+
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_set_pending"
+                            string="Set to Pending"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,partial,paid"/>
+                </header>
+
+                <sheet>
+                    <widget name="web_ribbon"
+                            title="Overdue"
+                            bg_color="text-bg-danger"
+                            invisible="not is_overdue"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Rent">
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="agreement_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="property_id"/>
+                            <field name="tenant_id"/>
+                            <field name="due_date"
+                                   readonly="state not in ('draft', 'partial')"/>
+                        </group>
+
+                        <group string="Amounts">
+                            <field name="amount_due"
+                                   readonly="state not in ('draft', 'partial')"/>
+                            <field name="amount_paid"/>
+                            <field name="remaining_amount"/>
+                            <field name="days_overdue"
+                                   invisible="not is_overdue"/>
+                        </group>
+                    </group>
+
+                    <group string="Last Payment"
+                           invisible="not payment_date">
+                        <group>
+                            <field name="payment_date"/>
+                        </group>
+                        <group>
+                            <field name="payment_method"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Rent Payment Search View -->
+    <record id="view_real_estate_payment_search" model="ir.ui.view">
+        <field name="name">real.estate.rent.payment.search</field>
+        <field name="model">real.estate.rent.payment</field>
+        <field name="arch" type="xml">
+            <search string="Search Rent Payments">
+                <field name="name"/>
+                <field name="agreement_id"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+
+                <separator/>
+
+                <filter name="pending"
+                        string="Pending"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="partial"
+                        string="Partially Paid"
+                        domain="[('state', '=', 'partial')]"/>
+
+                <filter name="paid"
+                        string="Paid"
+                        domain="[('state', '=', 'paid')]"/>
+
+                <separator/>
+
+                <filter name="overdue"
+                        string="Overdue"
+                        domain="[('is_overdue', '=', True)]"/>
+
+                <filter name="due_this_month"
+                        string="Due This Month"
+                        domain="[('state', 'in', ('draft', 'partial')),
+                                 ('due_date', '&gt;=', context_today().strftime('%Y-%m-01')),
+                                 ('due_date', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+
+                <group>
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_tenant"
+                            string="Tenant"
+                            context="{'group_by': 'tenant_id'}"/>
+
+                    <filter name="group_property"
+                            string="Property"
+                            context="{'group_by': 'property_id'}"/>
+
+                    <filter name="group_agreement"
+                            string="Agreement"
+                            context="{'group_by': 'agreement_id'}"/>
+
+                    <filter name="group_due_month"
+                            string="Due Month"
+                            context="{'group_by': 'due_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Rent Payment Action -->
+    <record id="action_real_estate_payment" model="ir.actions.act_window">
+        <field name="name">Rent Payments</field>
+        <field name="res_model">real.estate.rent.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_real_estate_payment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No rent instalments yet
+            </p>
+            <p>
+                Open a confirmed agreement and select Generate Rent Schedule
+                to create its monthly instalments.
+            </p>
+        </field>
+    </record>
+
+    <!-- Register Payment Wizard -->
+    <record id="view_real_estate_payment_register_form" model="ir.ui.view">
+        <field name="name">real.estate.payment.register.form</field>
+        <field name="model">real.estate.payment.register</field>
+        <field name="arch" type="xml">
+            <form string="Register Payment">
+                <group>
+                    <group>
+                        <field name="payment_id"/>
+                        <field name="remaining_amount"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="payment_date"/>
+                        <field name="payment_method"/>
+                        <field name="note"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_confirm"
+                            string="Register Payment"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Rental Agreement Report -->
+    <record id="action_report_rental_agreement" model="ir.actions.report">
+        <field name="name">Rental Agreement</field>
+        <field name="model">real.estate.rental.agreement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">anr_real_estate.report_rental_agreement</field>
+        <field name="binding_model_id" ref="model_real_estate_rental_agreement"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Rental Agreement - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_rental_agreement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Rental Agreement</h2>
+                        <p>
+                            <strong>Reference:</strong> <span t-field="o.name"/>
+                        </p>
+
+                        <h4>Parties</h4>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Property Owner</th>
+                                <td><span t-field="o.owner_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Tenant</th>
+                                <td>
+                                    <span t-field="o.tenant_id"/>
+                                    <t t-if="o.tenant_id.identity_number">
+                                        (ID: <span t-field="o.tenant_id.identity_number"/>)
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h4>Property</h4>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Property</th>
+                                <td><span t-field="o.property_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Address</th>
+                                <td>
+                                    <span t-field="o.property_id.street"/>
+                                    <span t-field="o.property_id.city"/>
+                                    <span t-field="o.property_id.country_id"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h4>Terms</h4>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Start Date</th>
+                                <td><span t-field="o.start_date"/></td>
+                            </tr>
+                            <tr>
+                                <th>End Date</th>
+                                <td><span t-field="o.end_date"/></td>
+                            </tr>
+                            <tr>
+                                <th>Monthly Rent</th>
+                                <td>
+                                    <span t-field="o.monthly_rent"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Rent Due On</th>
+                                <td>Day <span t-field="o.payment_day"/> of each month</td>
+                            </tr>
+                            <tr>
+                                <th>Security Deposit</th>
+                                <td>
+                                    <span t-field="o.security_deposit"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <t t-if="o.notes">
+                            <h4>Additional Notes</h4>
+                            <p><span t-field="o.notes"/></p>
+                        </t>
+
+                        <div class="row" style="margin-top: 80px;">
+                            <div class="col-6">
+                                <div style="border-top: 1px solid #000; width: 80%; padding-top: 4px;">
+                                    Owner signature
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div style="border-top: 1px solid #000; width: 80%; padding-top: 4px;">
+                                    Tenant signature
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Rent Receipt Report -->
+    <record id="action_report_rent_receipt" model="ir.actions.report">
+        <field name="name">Rent Receipt</field>
+        <field name="model">real.estate.rent.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">anr_real_estate.report_rent_receipt</field>
+        <field name="binding_model_id" ref="model_real_estate_rent_payment"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Rent Receipt - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_rent_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Rent Receipt</h2>
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Receipt Reference</th>
+                                <td><span t-field="o.name"/></td>
+                            </tr>
+                            <tr>
+                                <th>Tenant</th>
+                                <td><span t-field="o.tenant_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Property</th>
+                                <td><span t-field="o.property_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Agreement</th>
+                                <td><span t-field="o.agreement_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Rent Due Date</th>
+                                <td><span t-field="o.due_date"/></td>
+                            </tr>
+                            <tr>
+                                <th>Amount Due</th>
+                                <td>
+                                    <span t-field="o.amount_due"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Amount Received</th>
+                                <td>
+                                    <span t-field="o.amount_paid"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Remaining</th>
+                                <td>
+                                    <span t-field="o.remaining_amount"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Last Payment</th>
+                                <td>
+                                    <span t-field="o.payment_date"/>
+                                    <t t-if="o.payment_method">
+                                        by <span t-field="o.payment_method"/>
+                                    </t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td><span t-field="o.state"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

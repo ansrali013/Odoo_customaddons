@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="anr_real_estate.RealEstateDashboard">
+        <div class="o_re_dashboard">
+
+            <!-- Header banner -->
+            <header class="re-header">
+                <svg class="re-skyline" viewBox="0 0 520 120" aria-hidden="true" focusable="false">
+                    <rect x="10" y="60" width="34" height="60"/>
+                    <rect x="52" y="30" width="40" height="90"/>
+                    <rect x="100" y="70" width="30" height="50"/>
+                    <rect x="138" y="8" width="46" height="112"/>
+                    <polygon points="206,24 214,0 222,24 222,120 206,120"/>
+                    <rect x="230" y="44" width="38" height="76"/>
+                    <polygon points="290,120 290,76 322,50 354,76 354,120"/>
+                    <rect x="364" y="58" width="36" height="62"/>
+                    <rect x="408" y="22" width="44" height="98"/>
+                    <rect x="460" y="66" width="32" height="54"/>
+                </svg>
+
+                <div class="re-brand">
+                    <img class="re-logo" alt="Real estate logo"
+                         src="/anr_real_estate/static/src/img/logo.png"/>
+                    <div class="re-title">
+                        <h1>Real Estate Management</h1>
+                        <p>
+                            Portfolio overview
+                            <span t-if="this.state.lastUpdated" class="re-updated">
+                                Updated at <t t-out="this.state.lastUpdated"/>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="re-controls">
+                    <div class="re-period" role="group" aria-label="Reporting period">
+                        <t t-foreach="this.periods" t-as="months" t-key="months">
+                            <button type="button"
+                                    t-att-class="{ active: this.state.months === months }"
+                                    t-att-aria-pressed="this.state.months === months"
+                                    t-on-click="() => this.setMonths(months)">
+                                <t t-out="months"/> months
+                            </button>
+                        </t>
+                    </div>
+
+                    <button type="button" class="re-btn-ghost"
+                            t-att-disabled="this.state.refreshing"
+                            t-on-click="() => this.loadDashboardData()">
+                        <i class="fa fa-refresh" t-att-class="{ 'fa-spin': this.state.refreshing }"/>
+                        Refresh
+                    </button>
+
+                    <button type="button" class="re-btn-primary"
+                            t-on-click="() => this.newAgreement()">
+                        <i class="fa fa-plus"/>
+                        New agreement
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading -->
+            <t t-if="this.state.loading">
+                <div class="re-loading">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p>Loading dashboard data</p>
+                </div>
+            </t>
+
+            <!-- Error -->
+            <t t-elif="this.state.error">
+                <div class="re-error" role="alert">
+                    <strong>The dashboard could not load.</strong>
+                    <span>Check your connection and select Refresh to try again.</span>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div t-att-class="{ 're-body': true, 'is-refreshing': this.state.refreshing }">
+
+                    <!-- Navigation and quick actions -->
+                    <nav class="re-nav" aria-label="Sections">
+                        <button type="button" t-on-click="() => this.openProperties()">
+                            <i class="fa fa-building"/> Properties
+                            <b><t t-out="this.state.data.totals.properties"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openTenants()">
+                            <i class="fa fa-users"/> Tenants
+                            <b><t t-out="this.state.data.totals.tenants"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openOwners()">
+                            <i class="fa fa-user"/> Owners
+                            <b><t t-out="this.state.data.totals.owners"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openAgents()">
+                            <i class="fa fa-id-badge"/> Agents
+                            <b><t t-out="this.state.data.totals.agents"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openAgreements()">
+                            <i class="fa fa-file-text-o"/> Agreements
+                            <b><t t-out="this.state.data.totals.agreements"/></b>
+                        </button>
+                        <span class="re-nav-spacer"/>
+                        <button type="button" class="re-nav-add" t-on-click="() => this.newProperty()">
+                            <i class="fa fa-plus"/> Add property
+                        </button>
+                        <button type="button" class="re-nav-add" t-on-click="() => this.newTenant()">
+                            <i class="fa fa-plus"/> Add tenant
+                        </button>
+                    </nav>
+
+                    <!-- Key figures -->
+                    <section class="re-kpis">
+                        <button type="button" class="re-kpi" t-on-click="() => this.openProperties()">
+                            <span class="kpi-icon"><i class="fa fa-building"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.properties"/></span>
+                            <span class="kpi-label">Properties in the portfolio</span>
+                        </button>
+                        <button type="button" class="re-kpi" t-on-click="() => this.openRented()">
+                            <span class="kpi-icon"><i class="fa fa-key"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.totals.occupancy"/>%</span>
+                            <span class="kpi-label">
+                                Occupancy, <t t-out="this.state.data.totals.rented"/> rented
+                            </span>
+                        </button>
+                        <button type="button" class="re-kpi" t-on-click="() => this.openRunningAgreements()">
+                            <span class="kpi-icon"><i class="fa fa-line-chart"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.rent.roll)"/></span>
+                            <span class="kpi-label">
+                                Monthly rent roll, <t t-out="this.state.data.agreements.running"/> agreements
+                            </span>
+                        </button>
+                        <button type="button" class="re-kpi kpi-green" t-on-click="() => this.openCollected()">
+                            <span class="kpi-icon"><i class="fa fa-check-circle"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.rent.collected)"/></span>
+                            <span class="kpi-label">
+                                Rent collected, last <t t-out="this.state.data.months"/> months
+                            </span>
+                        </button>
+                        <button type="button" class="re-kpi kpi-danger" t-on-click="() => this.openOverdue()">
+                            <span class="kpi-icon"><i class="fa fa-exclamation-triangle"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.rent.overdue)"/></span>
+                            <span class="kpi-label">
+                                Overdue rent, <t t-out="this.state.data.rent.overdue_count"/> instalments
+                            </span>
+                        </button>
+                        <button type="button" class="re-kpi" t-on-click="() => this.openDueThisMonth()">
+                            <span class="kpi-icon"><i class="fa fa-calendar"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.rent.due_this_month)"/></span>
+                            <span class="kpi-label">Still due this month</span>
+                        </button>
+                        <button type="button" class="re-kpi kpi-amber" t-on-click="() => this.openExpiring()">
+                            <span class="kpi-icon"><i class="fa fa-hourglass-half"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.agreements.expiring"/></span>
+                            <span class="kpi-label">Agreements ending in 60 days</span>
+                        </button>
+                        <button type="button" class="re-kpi" t-on-click="() => this.openOpenMaintenance()">
+                            <span class="kpi-icon"><i class="fa fa-wrench"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.maintenance.open"/></span>
+                            <span class="kpi-label">
+                                Open maintenance, <t t-out="this.state.data.maintenance.urgent"/> urgent
+                            </span>
+                        </button>
+                    </section>
+
+                    <!-- Rent collection + portfolio status -->
+                    <section class="re-hero">
+
+                        <div class="re-panel re-panel-accent">
+                            <div class="re-panel-head">
+                                <h3>Rent due and collected</h3>
+                                <span class="re-muted">
+                                    Last <t t-out="this.state.data.months"/> months, by due month
+                                </span>
+                            </div>
+
+                            <div class="re-totals">
+                                <div>
+                                    <span class="total-value total-blue">
+                                        <t t-out="this.formatMoney(this.state.data.rent.collected)"/>
+                                    </span>
+                                    <span class="re-muted">collected</span>
+                                </div>
+                                <div>
+                                    <span class="total-value">
+                                        <t t-out="this.formatMoney(this.state.data.rent.due)"/>
+                                    </span>
+                                    <span class="re-muted">scheduled</span>
+                                </div>
+                            </div>
+
+                            <svg class="re-chart" viewBox="0 0 720 240"
+                                 preserveAspectRatio="xMidYMid meet"
+                                 role="img" aria-label="Rent due and collected per month">
+                                <t t-foreach="this.state.chart.ticks" t-as="tick" t-key="tick_index">
+                                    <line class="grid-line" x1="48" t-att-y1="tick.y" x2="712" t-att-y2="tick.y"/>
+                                    <text class="axis-label" x="42" t-att-y="tick.y + 4" text-anchor="end">
+                                        <t t-out="tick.label"/>
+                                    </text>
+                                </t>
+
+                                <t t-foreach="this.state.chart.bars" t-as="bar" t-key="bar_index">
+                                    <g class="bar-group">
+                                        <title><t t-out="bar.title"/></title>
+                                        <rect class="bar-hit" t-att-x="bar.slotX" t-att-y="this.state.chart.plotTop"
+                                              t-att-width="bar.slotW" t-att-height="this.state.chart.plotHeight"/>
+                                        <rect class="bar-due" t-att-x="bar.xDue" t-att-y="bar.yDue"
+                                              t-att-width="bar.w" t-att-height="bar.hDue" rx="2"/>
+                                        <rect class="bar-collected" t-att-x="bar.xCollected" t-att-y="bar.yCollected"
+                                              t-att-width="bar.w" t-att-height="bar.hCollected" rx="2"/>
+                                    </g>
+                                </t>
+
+                                <t t-foreach="this.state.chart.labels" t-as="lbl" t-key="lbl_index">
+                                    <text class="axis-label" t-att-x="lbl.x" y="234" text-anchor="middle">
+                                        <t t-out="lbl.text"/>
+                                    </text>
+                                </t>
+                            </svg>
+
+                            <div class="re-legend-row">
+                                <span><i class="swatch swatch-due"/> Scheduled rent</span>
+                                <span><i class="swatch swatch-collected"/> Collected</span>
+                            </div>
+                        </div>
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Portfolio status</h3>
+                            </div>
+
+                            <div class="re-donut-wrap">
+                                <svg class="re-donut" viewBox="0 0 140 140" role="img"
+                                     aria-label="Properties by status">
+                                    <circle class="donut-track" cx="70" cy="70" r="52"/>
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <circle class="donut-seg" cx="70" cy="70" r="52"
+                                                t-att-stroke="seg.color"
+                                                t-att-stroke-dasharray="seg.dasharray"
+                                                t-att-stroke-dashoffset="seg.offset"
+                                                transform="rotate(-90 70 70)"/>
+                                    </t>
+                                    <text class="donut-total" x="70" y="68" text-anchor="middle">
+                                        <t t-out="this.state.data.totals.properties"/>
+                                    </text>
+                                    <text class="donut-caption" x="70" y="86" text-anchor="middle">properties</text>
+                                </svg>
+
+                                <ul class="re-legend">
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <li>
+                                            <i class="swatch" t-att-style="'background:' + seg.color"/>
+                                            <span><t t-out="seg.label"/></span>
+                                            <b><t t-out="seg.value"/></b>
+                                        </li>
+                                    </t>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Overdue rent + agreements ending soon -->
+                    <section class="re-split">
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Overdue rent</h3>
+                                <button type="button" class="re-link" t-on-click="() => this.openOverdue()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.overdue.length">
+                                <p class="re-empty">
+                                    No overdue rent. Every instalment due so far has been settled.
+                                </p>
+                            </t>
+
+                            <ul class="re-rows">
+                                <t t-foreach="this.state.data.overdue" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="re-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openPayment(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openPayment(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.property"/></span>
+                                                <span class="row-sub"><t t-out="row.tenant"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="pill pill-danger">
+                                                    <t t-out="row.days"/> days late
+                                                </span>
+                                                <span class="row-amount">
+                                                    <t t-out="this.formatMoney(row.remaining)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Agreements ending soon</h3>
+                                <button type="button" class="re-link" t-on-click="() => this.openExpiring()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.expiring.length">
+                                <p class="re-empty">
+                                    No agreement ends in the next 60 days.
+                                </p>
+                            </t>
+
+                            <ul class="re-rows">
+                                <t t-foreach="this.state.data.expiring" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="re-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openAgreement(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openAgreement(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.property"/></span>
+                                                <span class="row-sub"><t t-out="row.tenant"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="pill pill-amber">
+                                                    In <t t-out="row.days"/> days
+                                                </span>
+                                                <span class="row-sub">
+                                                    Ends <t t-out="this.formatDate(row.end_date)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- Maintenance + recent payments -->
+                    <section class="re-split">
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Open maintenance</h3>
+                                <button type="button" class="re-link" t-on-click="() => this.openMaintenanceList()">
+                                    All requests
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.maintenance_list.length">
+                                <p class="re-empty">
+                                    No open maintenance requests.
+                                </p>
+                            </t>
+
+                            <ul class="re-rows">
+                                <t t-foreach="this.state.data.maintenance_list" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="re-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openMaintenance(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openMaintenance(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.property"/></span>
+                                                <span class="row-sub"><t t-out="this.typeLabel(row.type)"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span t-att-class="'pill pill-' + row.priority">
+                                                    <t t-out="this.priorityLabel(row.priority)"/>
+                                                </span>
+                                                <span class="row-sub"><t t-out="row.days"/> days open</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Recent payments</h3>
+                                <button type="button" class="re-link" t-on-click="() => this.openPayments()">
+                                    All payments
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.recent_payments.length">
+                                <p class="re-empty">
+                                    No rent has been received yet.
+                                </p>
+                            </t>
+
+                            <ul class="re-rows">
+                                <t t-foreach="this.state.data.recent_payments" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="re-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openPayment(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openPayment(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.property"/></span>
+                                                <span class="row-sub"><t t-out="row.tenant"/></span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="row-amount">
+                                                    <t t-out="this.formatMoney(row.amount)"/>
+                                                </span>
+                                                <span class="row-sub">
+                                                    <t t-out="this.paymentLabel(row.state)"/>,
+                                                    <t t-out="this.formatDate(row.date)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- Property types + sales -->
+                    <section class="re-split">
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Properties by type</h3>
+                                <span class="re-muted">Number of properties</span>
+                            </div>
+
+                            <t t-if="!this.state.types.length">
+                                <p class="re-empty">
+                                    Add properties to see how the portfolio is spread across types.
+                                </p>
+                            </t>
+
+                            <ol class="re-top">
+                                <t t-foreach="this.state.types" t-as="type" t-key="type.name">
+                                    <li>
+                                        <div class="top-line">
+                                            <span class="top-name"><t t-out="type.name"/></span>
+                                            <span class="top-count"><t t-out="type.count"/> properties</span>
+                                        </div>
+                                        <div class="top-track">
+                                            <span class="top-fill" t-att-style="'width:' + type.pct + '%'"/>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+
+                        <div class="re-panel">
+                            <div class="re-panel-head">
+                                <h3>Sales</h3>
+                                <span class="re-muted">
+                                    Last <t t-out="this.state.data.months"/> months
+                                </span>
+                            </div>
+
+                            <div class="re-sales">
+                                <button type="button" t-on-click="() => this.openSold()">
+                                    <span class="total-value"><t t-out="this.state.data.sales.count"/></span>
+                                    <span class="re-muted">properties sold</span>
+                                </button>
+                                <div>
+                                    <span class="total-value total-blue">
+                                        <t t-out="this.formatMoney(this.state.data.sales.value)"/>
+                                    </span>
+                                    <span class="re-muted">sales value</span>
+                                </div>
+                                <div>
+                                    <span class="total-value">
+                                        <t t-out="this.formatMoney(this.state.data.sales.commission)"/>
+                                    </span>
+                                    <span class="re-muted">agent commission</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

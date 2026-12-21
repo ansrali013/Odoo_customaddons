@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <record id="mail_template_rent_overdue" model="mail.template">
+        <field name="name">Real Estate: Overdue Rent Reminder</field>
+        <field name="model_id" ref="model_real_estate_rent_payment"/>
+        <field name="subject">Rent reminder: {{ object.property_id.name }}</field>
+        <field name="email_to">{{ object.tenant_id.email }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Dear <t t-out="object.tenant_id.name or ''">Tenant</t>,</p>
+    <p>
+        The rent for
+        <strong><t t-out="object.property_id.name or ''">Property</t></strong>
+        was due on
+        <strong><t t-out="object.due_date or ''">Due date</t></strong>
+        and
+        <strong><t t-out="'%.2f' % (object.remaining_amount or 0)">0.00</t></strong>
+        is still outstanding.
+    </p>
+    <p>Please arrange the payment as soon as possible.</p>
+    <p>Reference: <t t-out="object.name or ''">PAY/00001</t></p>
+    <p>Thank you,<br/>The Property Management Team</p>
+</div>
+        </field>
+    </record>
+
+</odoo>

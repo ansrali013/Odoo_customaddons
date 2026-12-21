@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Maintenance List View -->
+    <record id="view_real_estate_maintenance_list" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.list</field>
+        <field name="model">real.estate.maintenance</field>
+        <field name="arch" type="xml">
+            <list string="Property Maintenance"
+                  decoration-danger="priority == 'urgent' and state in ('draft', 'in_progress')"
+                  decoration-warning="priority == 'high' and state in ('draft', 'in_progress')"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="maintenance_type"/>
+                <field name="priority"/>
+                <field name="request_date"/>
+                <field name="days_open" optional="show"/>
+                <field name="technician_name" optional="show"/>
+                <field name="cost" sum="Total Cost"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'completed'"
+                       decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Maintenance Form View -->
+    <record id="view_real_estate_maintenance_form" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.form</field>
+        <field name="model">real.estate.maintenance</field>
+        <field name="arch" type="xml">
+            <form string="Property Maintenance">
+
+                <header>
+                    <button name="action_start"
+                            string="Start Work"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_complete"
+                            string="Mark as Done"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            invisible="state not in ('draft', 'in_progress')"/>
+
+                    <button name="action_set_draft"
+                            string="Set to Draft"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,in_progress,completed"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Request">
+                            <field name="property_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="owner_id"/>
+                            <field name="tenant_id"/>
+                            <field name="maintenance_type"/>
+                            <field name="priority"/>
+                        </group>
+
+                        <group string="Schedule and Cost">
+                            <field name="request_date"/>
+                            <field name="completion_date"
+                                   invisible="not completion_date"/>
+                            <field name="days_open"/>
+                            <field name="technician_name"/>
+                            <field name="cost"/>
+                            <field name="charge_to"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Issue Description" name="description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Search View -->
+    <record id="view_real_estate_maintenance_search" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.search</field>
+        <field name="model">real.estate.maintenance</field>
+        <field name="arch" type="xml">
+            <search string="Search Maintenance">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="owner_id"/>
+                <field name="technician_name"/>
+
+                <separator/>
+
+                <filter name="open"
+                        string="Open"
+                        domain="[('state', 'in', ('draft', 'in_progress'))]"/>
+
+                <filter name="in_progress"
+                        string="In Progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+
+                <filter name="completed"
+                        string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+
+                <separator/>
+
+                <filter name="urgent"
+                        string="Urgent"
+                        domain="[('priority', '=', 'urgent')]"/>
+
+                <filter name="high_priority"
+                        string="High or Urgent"
+                        domain="[('priority', 'in', ('high', 'urgent'))]"/>
+
+                <group>
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_property"
+                            string="Property"
+                            context="{'group_by': 'property_id'}"/>
+
+                    <filter name="group_type"
+                            string="Maintenance Type"
+                            context="{'group_by': 'maintenance_type'}"/>
+
+                    <filter name="group_priority"
+                            string="Priority"
+                            context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Maintenance Action -->
+    <record id="action_real_estate_maintenance" model="ir.actions.act_window">
+        <field name="name">Maintenance</field>
+        <field name="res_model">real.estate.maintenance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_real_estate_maintenance_search"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <!--
+        Keeps agreements and property status in step with the calendar:
+        confirmed agreements start on their start date, running agreements
+        expire after their end date and the property becomes available again.
+    -->
+    <record id="cron_real_estate_update_agreements" model="ir.cron">
+        <field name="name">Real Estate: Update Agreement Status</field>
+        <field name="model_id" ref="model_real_estate_rental_agreement"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_agreements()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!--
+        Emails tenants about overdue rent (at most once a week per instalment).
+        Switched off by default: enable it under Settings > Technical >
+        Scheduled Actions once outgoing mail is set up.
+    -->
+    <record id="cron_real_estate_rent_reminders" model="ir.cron">
+        <field name="name">Real Estate: Send Overdue Rent Reminders</field>
+        <field name="model_id" ref="model_real_estate_rent_payment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_rent_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

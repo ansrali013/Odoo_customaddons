@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Main Menu -->
+    <menuitem id="menu_real_estate_root"
+              name="Real Estate"
+              sequence="10"
+              web_icon="anr_real_estate,static/description/icon.png"
+              groups="anr_real_estate.group_real_estate_user"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_real_estate_dashboard"
+              name="Dashboard"
+              parent="menu_real_estate_root"
+              action="action_real_estate_dashboard"
+              sequence="5"/>
+
+    <!-- Property Management -->
+    <menuitem id="menu_real_estate_properties"
+              name="Properties"
+              parent="menu_real_estate_root"
+              action="action_real_estate_property"
+              sequence="10"/>
+
+    <!-- People Management -->
+    <menuitem id="menu_real_estate_people"
+              name="People"
+              parent="menu_real_estate_root"
+              sequence="30"/>
+
+    <menuitem id="menu_real_estate_owners"
+              name="Property Owners"
+              parent="menu_real_estate_people"
+              action="action_real_estate_owner"
+              sequence="10"/>
+
+    <menuitem id="menu_real_estate_tenants"
+              name="Tenants"
+              parent="menu_real_estate_people"
+              action="action_real_estate_tenant"
+              sequence="20"/>
+
+    <menuitem id="menu_real_estate_agents"
+              name="Agents"
+              parent="menu_real_estate_people"
+              action="action_real_estate_agent"
+              sequence="30"/>
+
+    <!-- Rental Management -->
+    <menuitem id="menu_real_estate_rentals"
+              name="Rental Management"
+              parent="menu_real_estate_root"
+              sequence="40"/>
+
+    <menuitem id="menu_real_estate_agreements"
+              name="Rental Agreements"
+              parent="menu_real_estate_rentals"
+              action="action_real_estate_agreement"
+              sequence="10"/>
+
+    <menuitem id="menu_real_estate_payments"
+              name="Rent Payments"
+              parent="menu_real_estate_rentals"
+              action="action_real_estate_payment"
+              sequence="20"/>
+
+    <!-- Maintenance Management -->
+    <menuitem id="menu_real_estate_maintenance"
+              name="Maintenance"
+              parent="menu_real_estate_root"
+              action="action_real_estate_maintenance"
+              sequence="50"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_real_estate_configuration"
+              name="Configuration"
+              parent="menu_real_estate_root"
+              sequence="90"/>
+
+    <menuitem id="menu_real_estate_property_types"
+              name="Property Types"
+              parent="menu_real_estate_configuration"
+              action="action_real_estate_property_type"
+              sequence="10"/>
+
+</odoo>

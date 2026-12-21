@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Owner List View -->
+    <record id="view_real_estate_owner_list" model="ir.ui.view">
+        <field name="name">real.estate.owner.list</field>
+        <field name="model">real.estate.owner</field>
+        <field name="arch" type="xml">
+            <list string="Property Owners">
+                <field name="owner_code"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="mobile"/>
+                <field name="city"/>
+                <field name="country_id"/>
+                <field name="property_count"/>
+                <field name="monthly_income" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Owner Form View -->
+    <record id="view_real_estate_owner_form" model="ir.ui.view">
+        <field name="name">real.estate.owner.form</field>
+        <field name="model">real.estate.owner</field>
+        <field name="arch" type="xml">
+            <form string="Property Owner">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_properties"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-building">
+                            <field name="property_count"
+                                   widget="statinfo"
+                                   string="Properties"/>
+                        </button>
+                        <button name="action_view_properties"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-key">
+                            <field name="rented_count"
+                                   widget="statinfo"
+                                   string="Rented"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Owner Name"/>
+                        </h1>
+                        <h3>
+                            <field name="owner_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Contact Information">
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                        </group>
+
+                        <group string="Address">
+                            <field name="street"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="property_count" readonly="1"/>
+                        <field name="monthly_income"/>
+                        <field name="active"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Properties">
+                            <field name="property_ids" readonly="1">
+                                <list>
+                                    <field name="property_code"/>
+                                    <field name="name"/>
+                                    <field name="property_type_id"/>
+                                    <field name="property_status"/>
+                                    <field name="rent_price"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Owner Action -->
+    <record id="action_real_estate_owner" model="ir.actions.act_window">
+        <field name="name">Property Owners</field>
+        <field name="res_model">real.estate.owner</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
