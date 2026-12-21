@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Student Admission Number -->
+    <record id="seq_student_admission" model="ir.sequence">
+        <field name="name">Student Admission Number</field>
+        <field name="code">student.student</field>
+        <field name="prefix">STU/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <!-- Student Fee Reference -->
+    <record id="seq_student_fee" model="ir.sequence">
+        <field name="name">Student Fee Reference</field>
+        <field name="code">student.fee</field>
+        <field name="prefix">FEE/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_student_dashboard_form" model="ir.ui.view">
+        <field name="name">student.dashboard.form</field>
+        <field name="model">student.dashboard</field>
+        <field name="arch" type="xml">
+
+            <form string="ANSR Dashboard" create="0" edit="0" delete="0" duplicate="0"
+                  class="o_ansr_dashboard">
+                <field name="currency_id" invisible="1"/>
+
+                <sheet>
+
+                    <!-- Hero -->
+                    <div class="o_ansr_hero">
+                        <field name="spotlight_student_id" invisible="1"/>
+
+                        <div class="o_ansr_hero_text">
+                            <div class="o_ansr_hero_top">
+                                <span class="o_ansr_logo">
+                                    <img src="/student_management/static/description/ansr_logo.png" alt="ANSR Logo"/>
+                                </span>
+                                <span class="o_ansr_eyebrow">ANSR STUDENT MANAGEMENT SYSTEM</span>
+                            </div>
+                            <div class="o_ansr_hello">
+                                <field name="greeting" nolabel="1"/> · <field name="today_label" nolabel="1"/>
+                            </div>
+                            <h1>Student Management System for Schools</h1>
+                            <p class="o_ansr_lead">
+                                Every learner's record in one place: admissions, attendance, results
+                                and fees, with a clear 360° view from registration to graduation.
+                            </p>
+                            <div class="o_ansr_hero_actions">
+                                <button name="action_new_attendance" type="object" class="btn o_ansr_cta">
+                                    Take Attendance →
+                                </button>
+                                <button name="action_view_students" type="object" class="btn o_ansr_ghost">
+                                    View Students
+                                </button>
+                                <button name="action_new_student" type="object" class="btn o_ansr_pink">
+                                    + Add Student
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="o_ansr_spot" invisible="not spotlight_student_id">
+                            <div class="o_ansr_spot_head">
+                                <div class="o_ansr_spot_avatar"><field name="spotlight_initials" nolabel="1"/></div>
+                                <div class="o_ansr_spot_id">
+                                    <div class="o_ansr_spot_name"><field name="spotlight_name" nolabel="1"/></div>
+                                    <div class="o_ansr_spot_meta">
+                                        <field name="spotlight_class_id" nolabel="1" options="{'no_open': True}"/> ·
+                                        Roll <field name="spotlight_roll_no" nolabel="1"/> ·
+                                        <field name="spotlight_admission_no" nolabel="1"/>
+                                    </div>
+                                </div>
+                                <span class="o_ansr_active">● Active</span>
+                            </div>
+
+                            <div class="o_ansr_spot_att">
+                                <div class="o_ansr_spot_att_top">
+                                    <span>Attendance this term</span>
+                                    <span><field name="spotlight_days_present" nolabel="1"/> /
+                                        <field name="spotlight_days_total" nolabel="1"/> days</span>
+                                </div>
+                                <field name="spotlight_attendance" widget="progressbar" nolabel="1"/>
+                            </div>
+
+                            <div class="o_ansr_spot_row">
+                                <span class="o_ansr_spot_ico o_ansr_ico_mint"><i class="o_ansr_ic o_ansr_ic_chart"/></span>
+                                <div class="o_ansr_spot_row_text"><b>Academic average</b><small>All exams</small></div>
+                                <span class="o_ansr_pill o_ansr_pill_mint">
+                                    <field name="spotlight_average" nolabel="1" widget="float" digits="[3,0]"/>%
+                                </span>
+                            </div>
+                            <div class="o_ansr_spot_row">
+                                <span class="o_ansr_spot_ico o_ansr_ico_green"><i class="o_ansr_ic o_ansr_ic_card"/></span>
+                                <div class="o_ansr_spot_row_text"><b>Fee status</b><small>From fee records</small></div>
+                                <field name="spotlight_fee_status" nolabel="1" widget="badge"
+                                       decoration-success="spotlight_fee_status == 'paid'"
+                                       decoration-danger="spotlight_fee_status == 'due'"
+                                       decoration-muted="spotlight_fee_status == 'none'"/>
+                            </div>
+                            <div class="o_ansr_spot_row">
+                                <span class="o_ansr_spot_ico o_ansr_ico_gold"><i class="o_ansr_ic o_ansr_ic_file"/></span>
+                                <div class="o_ansr_spot_row_text"><b>Marksheets</b><small>On record</small></div>
+                                <span class="o_ansr_pill o_ansr_pill_gold">
+                                    <field name="spotlight_marksheets" nolabel="1"/> files
+                                </span>
+                            </div>
+
+                            <div class="o_ansr_spot_trio">
+                                <div><small>ATTENDANCE</small>
+                                    <b><field name="spotlight_attendance" nolabel="1" widget="float" digits="[3,0]"/>%</b></div>
+                                <div><small>AVERAGE</small>
+                                    <b><field name="spotlight_average" nolabel="1" widget="float" digits="[3,0]"/>%</b></div>
+                                <div><small>CLASS RANK</small>
+                                    <b class="o_ansr_rank"><field name="spotlight_rank" nolabel="1"/>
+                                        <span>of <field name="spotlight_class_size" nolabel="1"/></span></b></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key figures -->
+                    <div class="o_ansr_stats">
+                        <div class="o_ansr_stat o_ansr_stat_plum">
+                            <div class="o_ansr_stat_icon"><i class="o_ansr_ic o_ansr_ic_users"/></div>
+                            <span class="o_ansr_stat_label">Students</span>
+                            <field name="total_students" nolabel="1" readonly="1"/>
+                            <button name="action_view_students" type="object" class="btn btn-link o_ansr_stat_link" string="View all →"/>
+                        </div>
+
+                        <div class="o_ansr_stat o_ansr_stat_teal">
+                            <div class="o_ansr_stat_icon"><i class="o_ansr_ic o_ansr_ic_school"/></div>
+                            <span class="o_ansr_stat_label">Classes</span>
+                            <field name="total_classes" nolabel="1" readonly="1"/>
+                            <button name="action_view_classes" type="object" class="btn btn-link o_ansr_stat_link" string="View all →"/>
+                        </div>
+
+                        <div class="o_ansr_stat o_ansr_stat_blue">
+                            <div class="o_ansr_stat_icon"><i class="o_ansr_ic o_ansr_ic_calendar"/></div>
+                            <span class="o_ansr_stat_label">Attendance today</span>
+                            <field name="attendance_rate_today" widget="progressbar" nolabel="1" readonly="1"/>
+                            <span class="o_ansr_stat_note">
+                                <field name="absent_today" nolabel="1" readonly="1"/> absent ·
+                                <field name="pending_sheets" nolabel="1" readonly="1"/> draft sheets
+                            </span>
+                            <button name="action_view_attendance" type="object" class="btn btn-link o_ansr_stat_link" string="Open sheets →"/>
+                        </div>
+
+                        <div class="o_ansr_stat o_ansr_stat_saffron">
+                            <div class="o_ansr_stat_icon"><i class="o_ansr_ic o_ansr_ic_cash"/></div>
+                            <span class="o_ansr_stat_label">Fees due</span>
+                            <field name="fee_due" nolabel="1" readonly="1"/>
+                            <span class="o_ansr_stat_note">
+                                Collected <field name="fee_collected" nolabel="1" readonly="1"/>
+                            </span>
+                            <button name="action_view_fees_due" type="object" class="btn btn-link o_ansr_stat_link" string="See who owes →"/>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="o_ansr_quick">
+                        <button name="action_new_attendance" type="object" class="btn o_ansr_quick_btn">
+                            <i class="o_ansr_ic o_ansr_ic_check"/> New attendance sheet
+                        </button>
+                        <button name="action_new_exam" type="object" class="btn o_ansr_quick_btn">
+                            <i class="o_ansr_ic o_ansr_ic_edit"/> New exam
+                        </button>
+                        <button name="action_new_fee" type="object" class="btn o_ansr_quick_btn">
+                            <i class="o_ansr_ic o_ansr_ic_card"/> Register fee
+                        </button>
+                        <button name="action_view_results" type="object" class="btn o_ansr_quick_btn">
+                            <i class="o_ansr_ic o_ansr_ic_file"/> Marksheets
+                            (<field name="pass_rate" nolabel="1" readonly="1" widget="float" digits="[3,0]"/>% pass)
+                        </button>
+                    </div>
+
+                    <!-- Panels -->
+                    <div class="o_ansr_panels">
+                        <div class="o_ansr_panel o_ansr_panel_alert">
+                            <h2>Attendance alerts
+                                <span class="o_ansr_count o_ansr_count_red"><field name="absence_alert_count" nolabel="1"/></span>
+                            </h2>
+                            <p class="o_ansr_panel_note">Absent 3 or more times in a row</p>
+                            <field name="absence_alert_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0" no_open="1">
+                                    <field name="student_id"/>
+                                    <field name="class_id"/>
+                                    <field name="days_absent"/>
+                                    <field name="since_date"/>
+                                </list>
+                            </field>
+                            <button name="action_view_absence_alerts" type="object" class="btn btn-link o_ansr_panel_link" string="View all alerts →"/>
+                        </div>
+
+                        <div class="o_ansr_panel o_ansr_panel_alert">
+                            <h2>Frequently late this month
+                                <span class="o_ansr_count o_ansr_count_amber"><field name="late_alert_count" nolabel="1"/></span>
+                            </h2>
+                            <p class="o_ansr_panel_note">Late 5 or more times in the month</p>
+                            <field name="late_report_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0" no_open="1">
+                                    <field name="student_id"/>
+                                    <field name="class_id"/>
+                                    <field name="late_count"/>
+                                </list>
+                            </field>
+                            <button name="action_view_late_report" type="object" class="btn btn-link o_ansr_panel_link" string="Open late report →"/>
+                        </div>
+
+                        <div class="o_ansr_panel">
+                            <h2>Absent today</h2>
+                            <field name="absent_line_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="student_id"/>
+                                    <field name="class_id"/>
+                                    <field name="remarks"/>
+                                </list>
+                            </field>
+                        </div>
+
+                        <div class="o_ansr_panel">
+                            <h2>Fees due</h2>
+                            <field name="due_fee_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="student_id"/>
+                                    <field name="due_date"/>
+                                    <field name="amount_due" sum="Total"/>
+                                </list>
+                            </field>
+                        </div>
+
+                        <div class="o_ansr_panel o_ansr_panel_wide">
+                            <h2>Classes</h2>
+                            <field name="class_ids" nolabel="1" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="teacher_id"/>
+                                    <field name="student_count"/>
+                                    <field name="attendance_rate" widget="progressbar"/>
+                                </list>
+                            </field>
+                        </div>
+                    </div>
+
+                    <!-- Modules -->
+                    <div class="o_ansr_section">
+                        <h2>Management Modules</h2>
+                        <p class="o_ansr_description">Choose a section to manage your school.</p>
+                    </div>
+
+                    <div class="o_ansr_features">
+                        <div class="o_ansr_feature o_ansr_dest_plum">
+                            <img src="/student_management/static/src/img/students.png" alt="Students"/>
+                            <h3>Students</h3>
+                            <p>Profiles, admissions, results and fee status.</p>
+                            <button name="action_view_students" type="object" string="View Students" class="btn btn-primary"/>
+                        </div>
+                        <div class="o_ansr_feature o_ansr_dest_teal">
+                            <img src="/student_management/static/src/img/classes.png" alt="Classes"/>
+                            <h3>Classes</h3>
+                            <p>Organize classes and academic groups.</p>
+                            <button name="action_view_classes" type="object" string="View Classes" class="btn btn-primary"/>
+                        </div>
+                        <div class="o_ansr_feature o_ansr_dest_blue">
+                            <img src="/student_management/static/src/img/subjects.png" alt="Subjects"/>
+                            <h3>Subjects</h3>
+                            <p>Manage subjects and marking schemes.</p>
+                            <button name="action_view_subjects" type="object" string="View Subjects" class="btn btn-primary"/>
+                        </div>
+                        <div class="o_ansr_feature o_ansr_dest_saffron">
+                            <img src="/student_management/static/src/img/attendance.png" alt="Attendance"/>
+                            <h3>Attendance</h3>
+                            <p>Daily sheets, late arrivals and analysis.</p>
+                            <button name="action_view_attendance" type="object" string="View Attendance" class="btn btn-primary"/>
+                        </div>
+                    </div>
+
+                    <div class="o_ansr_footer">ANSR | Alliance for New-Age Student Refinement</div>
+                </sheet>
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_student_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">student.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

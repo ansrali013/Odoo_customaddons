@@ -1,0 +1,292 @@
+// ANSR shared look: colour tokens, student profile, kanban cards, attendance tiles
+:root {
+    --ansr-plum: #5B3A57;
+    --ansr-deep: #3F2A47;
+    --ansr-teal: #2F7C86;
+    --ansr-teal-dark: #0A4F4B;
+    --ansr-hero: linear-gradient(135deg, #052A29 0%, #0A4F4B 50%, #0F8577 100%);
+    --ansr-blue: #3F6FB5;
+    --ansr-orange: #D9822B;
+    --ansr-green: #2E9E6B;
+    --ansr-red: #D64545;
+    --ansr-ink: #2A2433;
+    --ansr-muted: #777181;
+    --ansr-border: #E9E4EC;
+    --ansr-bg: #F7F5F8;
+}
+
+// ---------- Student profile form ----------
+.o_form_view.o_ansr_student {
+    .o_form_sheet_bg { background: var(--ansr-bg); }
+
+    .o_ansr_profile {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 24px 28px;
+        margin: 0 0 18px;
+        border-radius: 18px;
+        color: #fff;
+        background: var(--ansr-hero);
+        box-shadow: 0 10px 26px rgba(63, 42, 71, .16);
+
+        .o_ansr_avatar {
+            flex: 0 0 auto;
+            width: 112px;
+            height: 112px;
+            margin: 0;
+            float: none;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid rgba(255, 255, 255, .85);
+            background: #fff;
+            img { width: 100%; height: 100%; object-fit: cover; }
+        }
+
+        .o_ansr_profile_text { flex: 1; min-width: 0; }
+
+        h1, h1 .o_field_widget, h1 input {
+            color: #fff;
+            font-weight: 750;
+            margin-bottom: 8px;
+        }
+        h1 input::placeholder { color: rgba(255, 255, 255, .6); }
+        h1 input { border-bottom-color: rgba(255, 255, 255, .35); }
+    }
+
+    .o_ansr_chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .o_ansr_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .16);
+        font-size: 13px;
+        .o_field_widget, input, .o_input { color: #fff; width: auto; min-width: 50px; }
+        input::placeholder { color: rgba(255, 255, 255, .6); }
+    }
+
+    .o_ansr_kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .o_ansr_kpi {
+        padding: 14px 16px;
+        border: 1px solid var(--ansr-border);
+        border-radius: 14px;
+        background: #fff;
+        .o_ansr_kpi_label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--ansr-muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .o_field_widget { font-size: 18px; font-weight: 700; color: var(--ansr-ink); }
+    }
+
+    @media (max-width: 767px) {
+        .o_ansr_profile { flex-direction: column; text-align: center; }
+        .o_ansr_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+}
+
+// ---------- Kanban cards (students, classes, attendance) ----------
+.o_kanban_view.o_ansr_kanban {
+    .o_kanban_record {
+        border-radius: 14px;
+        border: 1px solid var(--ansr-border);
+        box-shadow: 0 3px 12px rgba(42, 36, 51, .05);
+        transition: transform .15s ease, box-shadow .15s ease;
+        &:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(42, 36, 51, .1); }
+    }
+    .o_ansr_card { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .o_ansr_card_avatar {
+        flex: 0 0 56px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        overflow: hidden;
+        img { width: 100%; height: 100%; object-fit: cover; }
+    }
+    .o_ansr_card_body { min-width: 0; }
+    .o_ansr_card_title { display: block; font-size: 15px; font-weight: 700; color: var(--ansr-ink); }
+    .o_ansr_card_sub { color: var(--ansr-muted); font-size: 12px; }
+    .o_ansr_card_stat { margin: 6px 0; color: var(--ansr-plum); font-weight: 600; }
+    .o_ansr_card_meter { margin: 8px 0; }
+    .o_ansr_card_meter_label { display: block; margin-bottom: 3px; font-size: 11px; color: var(--ansr-muted); }
+    .o_ansr_card_foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+}
+
+// ---------- Attendance sheet ----------
+.o_form_view .o_ansr_att_summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+
+    .o_ansr_att_tile {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--ansr-border);
+        border-left-width: 5px;
+        span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--ansr-muted); }
+        .o_field_widget { font-size: 24px; font-weight: 750; }
+    }
+    .o_ansr_att_total { border-left-color: var(--ansr-blue); }
+    .o_ansr_att_present { border-left-color: var(--ansr-green); .o_field_widget { color: var(--ansr-green); } }
+    .o_ansr_att_absent { border-left-color: var(--ansr-red); .o_field_widget { color: var(--ansr-red); } }
+    .o_ansr_att_rate { border-left-color: var(--ansr-teal); .o_field_widget { font-size: 16px; } }
+
+    @media (max-width: 767px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+// ---------- Icons drawn with masks (no icon font needed) ----------
+.o_ansr_ic {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+.o_ansr_ic_users {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/></svg>");
+}
+.o_ansr_ic_school {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6'/></svg>");
+}
+.o_ansr_ic_calendar {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4'/></svg>");
+}
+.o_ansr_ic_cash {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='3'/><path d='M6 12h.01M18 12h.01'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='3'/><path d='M6 12h.01M18 12h.01'/></svg>");
+}
+.o_ansr_ic_chart {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20V10M18 20V4M6 20v-4'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20V10M18 20V4M6 20v-4'/></svg>");
+}
+.o_ansr_ic_card {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='1' y='4' width='22' height='16' rx='2'/><path d='M1 10h22'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='1' y='4' width='22' height='16' rx='2'/><path d='M1 10h22'/></svg>");
+}
+.o_ansr_ic_file {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6M16 13H8M16 17H8M10 9H8'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6M16 13H8M16 17H8M10 9H8'/></svg>");
+}
+.o_ansr_ic_check {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 11l3 3L22 4'/><path d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 11l3 3L22 4'/><path d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/></svg>");
+}
+.o_ansr_ic_edit {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/><path d='M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/><path d='M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z'/></svg>");
+}
+.o_ansr_ic_hash {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'/></svg>");
+}
+.o_ansr_ic_id {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='5' width='20' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M14 10h5M14 14h5M6 16c.6-1.2 1.7-2 3-2s2.4.8 3 2'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='5' width='20' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M14 10h5M14 14h5M6 16c.6-1.2 1.7-2 3-2s2.4.8 3 2'/></svg>");
+}
+
+// ---------- Teal theme for every form of the module ----------
+:root { --ansr-teal-bright: #0E8A8F; }
+
+.o_form_view.o_ansr_form {
+    .o_form_sheet_bg { background: var(--ansr-bg); }
+
+    .o_form_sheet {
+        position: relative;
+        overflow: hidden;
+        padding-top: 28px;
+        border: 1px solid var(--ansr-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(5, 42, 41, .08);
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: var(--ansr-hero);
+        }
+    }
+
+    .oe_title h1, .oe_title .o_field_widget { font-weight: 800; color: var(--ansr-ink); }
+
+    .o_horizontal_separator {
+        color: var(--ansr-teal-dark);
+        font-weight: 700;
+        padding-bottom: 4px;
+        border-bottom: 2px solid #D5F2EE;
+    }
+
+    .o_notebook .nav-link { font-weight: 600; }
+    .o_notebook .nav-link.active { color: var(--ansr-teal-bright); border-bottom-color: var(--ansr-teal-bright); }
+
+    .btn-primary {
+        border: 0;
+        background: linear-gradient(135deg, #0D6E78, #0A9CB5);
+        &:hover, &:focus { filter: brightness(1.1); }
+    }
+
+    .o_statusbar_status .o_arrow_button.o_arrow_button_current { background-color: var(--ansr-teal-bright); color: #fff; }
+}
+// the student profile already has its own header band
+.o_form_view.o_ansr_student .o_form_sheet::before { display: none; }
+
+// progress bars in our screens use the teal accent
+.o_ansr_dashboard, .o_ansr_student, .o_ansr_kanban, .o_ansr_form {
+    .o_progressbar_complete, .o_progressbar .bg-primary { background-color: var(--ansr-teal-bright) !important; }
+}
+
+.o_ansr_ic_alert {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/><path d='M12 9v4M12 17h.01'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/><path d='M12 9v4M12 17h.01'/></svg>");
+}
+.o_ansr_ic_clock {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>");
+}
+
+// Alert chips on student cards
+.o_kanban_view.o_ansr_kanban {
+    .o_ansr_card_alert {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .o_ansr_card_alert_red { background: #FDE8E8; color: #B42323; }
+    .o_ansr_card_alert_amber { background: #FFF3D6; color: #8A5A00; }
+}
+.o_form_view.o_ansr_student .o_ansr_alert { border-radius: 12px; margin-bottom: 14px; }

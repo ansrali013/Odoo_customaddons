@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_marksheet" model="ir.actions.report">
+        <field name="name">Marksheet</field>
+        <field name="model">student.marksheet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_marksheet_document</field>
+        
+        <field name="print_report_name">'Marksheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_student_marksheet"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_marksheet_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <style>
+                        .ansr_ms { font-family: Arial, Helvetica, sans-serif; color: #2A2433; font-size: 12px; }
+                        .ansr_ms .banner { background: #0A4F4B; color: #fff; padding: 14px 20px; border-bottom: 5px solid #0E8A8F; }
+                        .ansr_ms .banner table { width: 100%; }
+                        .ansr_ms .logo { background: #fff; width: 70px; height: 70px; padding: 4px; }
+                        .ansr_ms .logo img { max-width: 100%; max-height: 100%; }
+                        .ansr_ms .banner h1 { margin: 0; font-size: 22px; letter-spacing: 2px; color: #fff; }
+                        .ansr_ms .banner .sub { color: #D7F3EE; font-size: 12px; margin-top: 3px; }
+                        .ansr_ms .exam { margin: 14px 0 10px; text-align: center; font-size: 16px; font-weight: bold; color: #0A4F4B; }
+                        .ansr_ms .info { width: 100%; border: 1px solid #D6E6E4; margin-bottom: 14px; }
+                        .ansr_ms .info td { padding: 6px 10px; border-bottom: 1px solid #E3EFED; width: 50%; }
+                        .ansr_ms .info .k { color: #777181; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; display: block; }
+                        .ansr_ms .marks { width: 100%; border-collapse: collapse; }
+                        .ansr_ms .marks th { background: #0A4F4B; color: #fff; padding: 7px 8px; font-size: 11px; }
+                        .ansr_ms .marks td { padding: 7px 8px; border-bottom: 1px solid #D6E6E4; }
+                        .ansr_ms .marks tr.alt td { background: #F5FBFA; }
+                        .ansr_ms .marks tfoot th { background: #EAF7F5; color: #0A4F4B; border-top: 2px solid #0A4F4B; }
+                        .ansr_ms .pass { color: #2E9E6B; font-weight: bold; }
+                        .ansr_ms .fail { color: #D64545; font-weight: bold; }
+                        .ansr_ms .summary { width: 100%; margin-top: 16px; border-collapse: separate; border-spacing: 8px 0; }
+                        .ansr_ms .summary td { text-align: center; padding: 10px; border: 1px solid #D6E6E4; width: 33%; }
+                        .ansr_ms .summary .v { display: block; font-size: 22px; font-weight: bold; color: #0A4F4B; }
+                        .ansr_ms .summary .k { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #777181; }
+                        .ansr_ms .stamp-pass .v { color: #2E9E6B; }
+                        .ansr_ms .stamp-fail .v { color: #D64545; }
+                        .ansr_ms .sign { width: 100%; margin-top: 60px; }
+                        .ansr_ms .sign td { width: 50%; padding-top: 6px; font-size: 11px; color: #777181; }
+                        .ansr_ms .foot { margin-top: 28px; text-align: center; font-size: 10px; color: #777181; border-top: 1px solid #D6E6E4; padding-top: 6px; }
+                    </style>
+                    <div class="page ansr_ms">
+                        <div class="banner">
+                            <table>
+                                <tr>
+                                    <td style="width: 80px;"><div class="logo"><img src="/student_management/static/description/ansr_logo.png" alt="ANSR"/></div></td>
+                                    <td>
+                                        <h1>STUDENT MARKSHEET</h1>
+                                        <div class="sub">ANSR · Alliance for New-Age Student Refinement</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="exam"><span t-field="o.exam_id.name"/></div>
+
+                        <table class="info">
+                            <tr>
+                                <td><span class="k">Student</span><strong><span t-field="o.student_id.name"/></strong></td>
+                                <td><span class="k">Admission No</span><span t-field="o.student_id.admission_no"/></td>
+                            </tr>
+                            <tr>
+                                <td><span class="k">Class</span><span t-field="o.class_id.name"/></td>
+                                <td><span class="k">Roll No</span><span t-field="o.student_id.roll_no"/></td>
+                            </tr>
+                            <tr>
+                                <td><span class="k">Exam Date</span><span t-field="o.exam_id.date"/></td>
+                                <td><span class="k">Guardian</span><span t-field="o.student_id.guardian_name"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="marks">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th style="text-align: left;">Subject</th>
+                                    <th style="text-align: right;">Max Marks</th>
+                                    <th style="text-align: right;">Pass Marks</th>
+                                    <th style="text-align: right;">Obtained</th>
+                                    <th style="text-align: center;">Grade</th>
+                                    <th style="text-align: center;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.line_ids" t-as="line">
+                                    <tr t-att-class="'alt' if line_index % 2 else ''">
+                                        <td><t t-out="line_index + 1"/></td>
+                                        <td><span t-field="line.subject_id.name"/></td>
+                                        <td style="text-align: right;"><t t-out="'%g' % line.max_marks"/></td>
+                                        <td style="text-align: right;"><t t-out="'%g' % line.pass_marks"/></td>
+                                        <td style="text-align: right;"><strong><t t-out="'%g' % line.marks_obtained"/></strong></td>
+                                        <td style="text-align: center;"><t t-out="line.grade"/></td>
+                                        <td style="text-align: center;">
+                                            <span t-att-class="'pass' if line.is_pass else 'fail'"><t t-out="'Pass' if line.is_pass else 'Fail'"/></span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2" style="text-align: left;">Total</th>
+                                    <th style="text-align: right;"><t t-out="'%g' % o.total_marks"/></th>
+                                    <th></th>
+                                    <th style="text-align: right;"><t t-out="'%g' % o.marks_obtained"/></th>
+                                    <th colspan="2"></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <table class="summary">
+                            <tr>
+                                <td><span class="v"><t t-out="'%.2f' % o.percentage"/>%</span><span class="k">Percentage</span></td>
+                                <td><span class="v"><t t-out="o.grade"/></span><span class="k">Grade</span></td>
+                                <td t-att-class="'stamp-pass' if o.result == 'pass' else ('stamp-fail' if o.result == 'fail' else '')"><span class="v"><t t-out="o.result.upper()"/></span><span class="k">Result</span></td>
+                            </tr>
+                        </table>
+
+                        <table class="sign">
+                            <tr>
+                                <td>_______________________<br/>Class Teacher</td>
+                                <td style="text-align: right;">_______________________<br/>Principal</td>
+                            </tr>
+                        </table>
+                        <div class="foot">This marksheet is computer generated · ANSR</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

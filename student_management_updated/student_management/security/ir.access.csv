@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,operation,domain,active
+access_student_subject,student.subject,model_student_subject,base.group_user,crud,,1
+access_student_class,student.class,model_student_class,base.group_user,crud,,1
+access_student_student,student.student,model_student_student,base.group_user,crud,,1
+access_student_attendance,student.attendance,model_student_attendance,base.group_user,crud,,1
+access_student_attendance_line,student.attendance.line,model_student_attendance_line,base.group_user,crud,,1
+access_student_exam,student.exam,model_student_exam,base.group_user,crud,,1
+access_student_marksheet,student.marksheet,model_student_marksheet,base.group_user,crud,,1
+access_student_marksheet_line,student.marksheet.line,model_student_marksheet_line,base.group_user,crud,,1
+access_student_dashboard,student.dashboard,model_student_dashboard,base.group_user,crud,,1
+access_student_fee,student.fee,model_student_fee,base.group_user,crud,,1
+access_student_field_request,student.field.request,model_student_field_request,base.group_system,crud,,1
+access_student_absence_alert,student.absence.alert,model_student_absence_alert,base.group_user,r,,1
+access_student_late_report,student.late.report,model_student_late_report,base.group_user,r,,1

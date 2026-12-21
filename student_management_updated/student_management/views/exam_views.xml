@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Exams -->
+    <record id="view_student_exam_list" model="ir.ui.view">
+        <field name="name">student.exam.list</field>
+        <field name="model">student.exam</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="date"/>
+                <field name="marksheet_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_exam_form" model="ir.ui.view">
+        <field name="name">student.exam.form</field>
+        <field name="model">student.exam</field>
+        <field name="arch" type="xml">
+            <form class="o_ansr_form">
+                <header>
+                    <button name="action_generate_marksheets" string="Generate Marksheets"
+                            type="object" class="btn-primary"/>
+                    <button name="action_print_marksheets" string="Print All Marksheets"
+                            type="object"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="class_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="subject_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Marksheets" name="marksheets">
+                            <field name="marksheet_ids" readonly="1">
+                                <list>
+                                    <field name="student_id"/>
+                                    <field name="total_marks"/>
+                                    <field name="marks_obtained"/>
+                                    <field name="percentage"/>
+                                    <field name="grade"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"
+                                           decoration-warning="result == 'pending'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_student_exam" model="ir.actions.act_window">
+        <field name="name">Exams</field>
+        <field name="res_model">student.exam</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Marksheets -->
+    <record id="view_student_marksheet_list" model="ir.ui.view">
+        <field name="name">student.marksheet.list</field>
+        <field name="model">student.marksheet</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="exam_id"/>
+                <field name="class_id"/>
+                <field name="student_id"/>
+                <field name="total_marks"/>
+                <field name="marks_obtained"/>
+                <field name="percentage"/>
+                <field name="grade"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"
+                       decoration-warning="result == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_marksheet_form" model="ir.ui.view">
+        <field name="name">student.marksheet.form</field>
+        <field name="model">student.marksheet</field>
+        <field name="arch" type="xml">
+            <form class="o_ansr_form">
+                <header>
+                    <button name="action_print" string="Print Marksheet" type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="exam_id"/>
+                            <field name="student_id"/>
+                            <field name="class_id"/>
+                        </group>
+                        <group>
+                            <field name="total_marks"/>
+                            <field name="marks_obtained"/>
+                            <field name="percentage"/>
+                            <field name="grade"/>
+                            <field name="result" widget="badge"
+                                   decoration-success="result == 'pass'"
+                                   decoration-danger="result == 'fail'"
+                                   decoration-warning="result == 'pending'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" decoration-danger="marks_entered and not is_pass" decoration-muted="not marks_entered">
+                            <field name="subject_id"/>
+                            <field name="max_marks"/>
+                            <field name="pass_marks"/>
+                            <field name="marks_obtained"/>
+                            <field name="marks_entered"/>
+                            <field name="grade"/>
+                            <field name="is_pass" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_student_marksheet_search" model="ir.ui.view">
+        <field name="name">student.marksheet.search</field>
+        <field name="model">student.marksheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="exam_id"/>
+                <field name="class_id"/>
+                <filter name="filter_pass" string="Passed" domain="[('result', '=', 'pass')]"/>
+                <filter name="filter_fail" string="Failed" domain="[('result', '=', 'fail')]"/>
+                <filter name="filter_pending" string="Pending" domain="[('result', '=', 'pending')]"/>
+                <group>
+                    <filter name="group_exam" string="Exam" context="{'group_by': 'exam_id'}"/>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_student_marksheet" model="ir.actions.act_window">
+        <field name="name">Marksheets</field>
+        <field name="res_model">student.marksheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Marks entry (subject-wise) -->
+    <record id="view_student_marksheet_line_entry_list" model="ir.ui.view">
+        <field name="name">student.marksheet.line.entry.list</field>
+        <field name="model">student.marksheet.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" decoration-danger="marks_entered and not is_pass" decoration-muted="not marks_entered">
+                <field name="exam_id" readonly="1"/>
+                <field name="student_id" readonly="1"/>
+                <field name="subject_id" readonly="1"/>
+                <field name="max_marks" readonly="1"/>
+                <field name="marks_obtained"/>
+                <field name="marks_entered"/>
+                <field name="grade"/>
+                <field name="is_pass" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_marksheet_line_search" model="ir.ui.view">
+        <field name="name">student.marksheet.line.search</field>
+        <field name="model">student.marksheet.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="exam_id"/>
+                <field name="subject_id"/>
+                <field name="student_id"/>
+                <group>
+                    <filter name="group_exam" string="Exam" context="{'group_by': 'exam_id'}"/>
+                    <filter name="group_subject" string="Subject" context="{'group_by': 'subject_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_student_marks_entry" model="ir.actions.act_window">
+        <field name="name">Marks Entry</field>
+        <field name="res_model">student.marksheet.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_exam': 1, 'search_default_group_subject': 1}</field>
+    </record>
+</odoo>

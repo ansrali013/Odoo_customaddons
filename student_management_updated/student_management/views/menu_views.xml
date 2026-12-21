@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Menu -->
+    <menuitem id="menu_student_root"
+              name="Student Management"
+              sequence="10"
+              web_icon="student_management,static/description/icon.png"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_student_dashboard"
+              name="Dashboard"
+              parent="menu_student_root"
+              action="action_student_dashboard"
+              sequence="1"/>
+
+    <!-- Students -->
+    <menuitem id="menu_student_students"
+              name="Students"
+              parent="menu_student_root"
+              action="action_student_student"
+              sequence="10"/>
+
+    <!-- Attendance -->
+    <menuitem id="menu_student_attendance_root"
+              name="Attendance"
+              parent="menu_student_root"
+              sequence="20"/>
+
+    <menuitem id="menu_student_attendance"
+              name="Attendance Sheets"
+              parent="menu_student_attendance_root"
+              action="action_student_attendance"
+              sequence="10"/>
+
+    <menuitem id="menu_student_attendance_alerts"
+              name="Attendance Alerts"
+              parent="menu_student_attendance_root"
+              action="action_student_absence_alert"
+              sequence="20"/>
+
+    <menuitem id="menu_student_late_report"
+              name="Frequently Late Students"
+              parent="menu_student_attendance_root"
+              action="action_student_late_report"
+              sequence="30"/>
+
+    <menuitem id="menu_student_attendance_analysis"
+              name="Attendance Analysis"
+              parent="menu_student_root"
+              action="action_student_attendance_line"
+              sequence="20"/>
+
+    <!-- Exams -->
+    <menuitem id="menu_student_exam_root"
+              name="Exams"
+              parent="menu_student_root"
+              sequence="30"/>
+
+    <menuitem id="menu_student_exam"
+              name="Exams"
+              parent="menu_student_exam_root"
+              action="action_student_exam"
+              sequence="10"/>
+
+    <menuitem id="menu_student_marks_entry"
+              name="Marks Entry"
+              parent="menu_student_exam_root"
+              action="action_student_marks_entry"
+              sequence="20"/>
+
+    <menuitem id="menu_student_marksheet"
+              name="Marksheets"
+              parent="menu_student_exam_root"
+              action="action_student_marksheet"
+              sequence="30"/>
+
+    <!-- Student Feedback Survey -->
+    <menuitem id="menu_student_feedback"
+              name="Student Feedback"
+              parent="menu_student_root"
+              action="survey.action_survey_form"
+              groups="survey.group_survey_user"
+              sequence="40"/>
+
+    <!-- Fees -->
+    <menuitem id="menu_student_fees_root"
+              name="Fees"
+              parent="menu_student_root"
+              sequence="50"/>
+
+    <menuitem id="menu_student_fee_register"
+              name="Register Payment"
+              parent="menu_student_fees_root"
+              action="action_student_fee"
+              sequence="10"/>
+
+    <menuitem id="menu_student_fee_status"
+              name="Payment Status"
+              parent="menu_student_fees_root"
+              action="action_student_fee_status"
+              sequence="20"/>
+
+    <menuitem id="menu_student_fee_history"
+              name="Fee History"
+              parent="menu_student_fees_root"
+              action="action_student_fee_history"
+              sequence="30"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_student_config"
+              name="Configuration"
+              parent="menu_student_root"
+              sequence="90"/>
+
+    <menuitem id="menu_student_class"
+              name="Classes"
+              parent="menu_student_config"
+              action="action_student_class"
+              sequence="10"/>
+
+    <menuitem id="menu_student_subject"
+              name="Subjects"
+              parent="menu_student_config"
+              action="action_student_subject"
+              sequence="20"/>
+
+</odoo>
+
+

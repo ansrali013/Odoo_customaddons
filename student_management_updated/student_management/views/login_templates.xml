@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Adds the ANSR welcome panel and a sign-in heading to the standard
+        Odoo login page. The login form itself (fields, CSRF token, database
+        selector, error messages, password reset) is left untouched, so
+        authentication keeps working exactly as Odoo provides it.
+    -->
+    <template id="ansr_login" inherit_id="web.login" name="ANSR Login">
+        <xpath expr="//form" position="before">
+
+            <div class="o_ansr_login_panel">
+                <div class="o_ansr_login_logo">
+                    <img src="/student_management/static/description/ansr_logo.png" alt="ANSR logo"/>
+                </div>
+                <h1>Welcome to ANSR</h1>
+                <p class="o_ansr_login_brand">Alliance for New-Age Student Refinement</p>
+                <p class="o_ansr_login_tagline">Students, classes, subjects and attendance, managed in one place.</p>
+                <div class="o_ansr_login_tiles">
+                    <div>
+                        <span class="o_ansr_login_tile"><img src="/student_management/static/src/img/students.png" alt=""/></span>
+                        <span class="o_ansr_login_cap">Students</span>
+                    </div>
+                    <div>
+                        <span class="o_ansr_login_tile"><img src="/student_management/static/src/img/classes.png" alt=""/></span>
+                        <span class="o_ansr_login_cap">Classes</span>
+                    </div>
+                    <div>
+                        <span class="o_ansr_login_tile"><img src="/student_management/static/src/img/subjects.png" alt=""/></span>
+                        <span class="o_ansr_login_cap">Subjects</span>
+                    </div>
+                    <div>
+                        <span class="o_ansr_login_tile"><img src="/student_management/static/src/img/attendance.png" alt=""/></span>
+                        <span class="o_ansr_login_cap">Attendance</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o_ansr_login_head">
+                <img class="o_ansr_login_mobile_logo" src="/student_management/static/description/ansr_logo.png" alt="ANSR logo"/>
+                <h2>Sign in</h2>
+                <p>Enter your school account details to open the portal.</p>
+            </div>
+
+        </xpath>
+    </template>
+
+</odoo>

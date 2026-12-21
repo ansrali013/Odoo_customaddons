@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Student List -->
+    <record id="view_student_student_list" model="ir.ui.view">
+        <field name="name">student.student.list</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="absence_streak &gt; 0" decoration-warning="late_alert_count &gt; 0">
+                <field name="absence_streak" column_invisible="1"/>
+                <field name="late_alert_count" column_invisible="1"/>
+                <field name="image_128" widget="image" string="Photo" options="{'size': [32, 32]}"/>
+                <field name="admission_no"/>
+                <field name="roll_no"/>
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="gender" optional="show"/>
+                <field name="phone" optional="show"/>
+                <field name="agreed_fee" optional="hide"/>
+                <field name="fee_status" widget="badge"
+                       decoration-success="fee_status == 'paid'"
+                       decoration-danger="fee_status == 'due'"
+                       decoration-muted="fee_status == 'none'"/>
+                <field name="attendance_percentage" widget="progressbar"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Student Form: profile card -->
+    <record id="view_student_student_form" model="ir.ui.view">
+        <field name="name">student.student.form</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <form class="o_ansr_student o_ansr_form">
+                <field name="active" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+
+                    <!-- Attendance alerts -->
+                    <div class="alert alert-danger o_ansr_alert" role="alert" invisible="absence_streak == 0">
+                        <strong>Attendance alert:</strong> absent in the last
+                        <field name="absence_streak" nolabel="1"/> attendance records in a row.
+                        Please contact the guardian.
+                    </div>
+                    <div class="alert alert-warning o_ansr_alert" role="alert" invisible="late_alert_count == 0">
+                        <strong>Frequently late:</strong> came late
+                        <field name="late_alert_count" nolabel="1"/> times this month.
+                    </div>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attendance" type="object"
+                                class="oe_stat_button" icon="fa-calendar-check-o">
+                            <field name="attendance_percentage" widget="percentpie" string="Attendance"/>
+                        </button>
+                        <button name="action_view_marksheets" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="marksheet_count" widget="statinfo" string="Marksheets"/>
+                        </button>
+                    </div>
+
+                    <!-- Profile header -->
+                    <div class="o_ansr_profile">
+                        <field name="image_1920" widget="image" class="o_ansr_avatar"
+                               options="{'preview_image': 'image_128'}"/>
+                        <div class="o_ansr_profile_text">
+                            <h1><field name="name" placeholder="Student name"/></h1>
+                            <div class="o_ansr_chips">
+                                <span class="o_ansr_chip"><i class="o_ansr_ic o_ansr_ic_school"/>
+                                    <field name="class_id" placeholder="Class" options="{'no_create': True}"/></span>
+                                <span class="o_ansr_chip"><i class="o_ansr_ic o_ansr_ic_hash"/>
+                                    <field name="roll_no" placeholder="Roll no"/></span>
+                                <span class="o_ansr_chip"><i class="o_ansr_ic o_ansr_ic_id"/>
+                                    <field name="admission_no"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key figures -->
+                    <div class="o_ansr_kpis">
+                        <div class="o_ansr_kpi">
+                            <span class="o_ansr_kpi_label">Attendance</span>
+                            <field name="attendance_percentage" widget="progressbar" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_kpi">
+                            <span class="o_ansr_kpi_label">Academic average</span>
+                            <field name="academic_average" widget="progressbar" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_kpi">
+                            <span class="o_ansr_kpi_label">Fee due</span>
+                            <field name="fee_due" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_kpi">
+                            <span class="o_ansr_kpi_label">Fee status</span>
+                            <field name="fee_status" widget="badge" nolabel="1"
+                                   decoration-success="fee_status == 'paid'"
+                                   decoration-danger="fee_status == 'due'"
+                                   decoration-muted="fee_status == 'none'"/>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Profile" name="profile">
+                            <group>
+                                <group string="Student Information">
+                                    <field name="gender"/>
+                                    <field name="birth_date"/>
+                                    <field name="age"/>
+                                </group>
+                                <group string="Guardian and Contact">
+                                    <field name="guardian_name"/>
+                                    <field name="mother_name"/>
+                                    <field name="phone" widget="phone"/>
+                                    <field name="email" widget="email"/>
+                                </group>
+                            </group>
+                            <group string="Address">
+                                <field name="address" nolabel="1" placeholder="Home address"/>
+                            </group>
+                        </page>
+                        <page string="Attendance" name="attendance">
+                            <field name="attendance_line_ids" readonly="1">
+                                <list limit="15" decoration-danger="status == 'absent'"
+                                      decoration-warning="status in ('late', 'leave')">
+                                    <field name="date"/>
+                                    <field name="class_id"/>
+                                    <field name="status"/>
+                                    <field name="remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Results" name="results">
+                            <field name="marksheet_ids" readonly="1">
+                                <list>
+                                    <field name="exam_id"/>
+                                    <field name="marks_obtained"/>
+                                    <field name="total_marks"/>
+                                    <field name="percentage" widget="progressbar"/>
+                                    <field name="grade"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"
+                                           decoration-warning="result == 'pending'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fees" name="fees">
+                            <group>
+                                <field name="agreed_fee"/>
+                                <field name="currency_id" groups="base.group_multi_currency"/>
+                            </group>
+                            <field name="fee_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="due_date"/>
+                                    <field name="amount"/>
+                                    <field name="amount_paid"/>
+                                    <field name="amount_due"/>
+                                    <field name="payment_status" widget="badge"
+                                           decoration-info="payment_status == 'draft'"
+                                           decoration-danger="payment_status == 'unpaid'"
+                                           decoration-warning="payment_status == 'partial'"
+                                           decoration-success="payment_status == 'paid'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Student Search -->
+    <record id="view_student_student_search" model="ir.ui.view">
+        <field name="name">student.student.search</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="admission_no"/>
+                <field name="roll_no"/>
+                <field name="class_id"/>
+                <filter name="filter_male" string="Boys" domain="[('gender', '=', 'male')]"/>
+                <filter name="filter_female" string="Girls" domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Students Action -->
+    <record id="action_student_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">student.student</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_student_student_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first student</p>
+            <p>Each student gets a profile with attendance, results and fee status.</p>
+        </field>
+    </record>
+</odoo>

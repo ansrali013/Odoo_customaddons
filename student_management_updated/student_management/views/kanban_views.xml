@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Students: photo cards -->
+    <record id="view_student_student_kanban" model="ir.ui.view">
+        <field name="name">student.student.kanban</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ansr_kanban" sample="1">
+                <templates>
+                    <t t-name="card">
+                        <div class="o_ansr_card">
+                            <field name="image_128" widget="image" class="o_ansr_card_avatar"/>
+                            <div class="o_ansr_card_body">
+                                <field name="name" class="o_ansr_card_title"/>
+                                <div class="o_ansr_card_sub">
+                                    <field name="class_id"/>
+                                    <span t-if="record.roll_no.raw_value"> · Roll <field name="roll_no"/></span>
+                                </div>
+                                <div class="o_ansr_card_sub"><field name="admission_no"/></div>
+                            </div>
+                        </div>
+                        <div t-if="record.absence_streak.raw_value" class="o_ansr_card_alert o_ansr_card_alert_red">
+                            <i class="o_ansr_ic o_ansr_ic_alert"/>
+                            <field name="absence_streak"/> absences in a row
+                        </div>
+                        <div t-if="record.late_alert_count.raw_value" class="o_ansr_card_alert o_ansr_card_alert_amber">
+                            <i class="o_ansr_ic o_ansr_ic_clock"/>
+                            Late <field name="late_alert_count"/> times this month
+                        </div>
+                        <div class="o_ansr_card_meter">
+                            <span class="o_ansr_card_meter_label">Attendance</span>
+                            <field name="attendance_percentage" widget="progressbar"/>
+                        </div>
+                        <div class="o_ansr_card_foot">
+                            <field name="fee_status" widget="badge"
+                                   decoration-success="fee_status == 'paid'"
+                                   decoration-danger="fee_status == 'due'"
+                                   decoration-muted="fee_status == 'none'"/>
+                            <field name="phone" class="text-muted"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Classes: summary cards -->
+    <record id="view_student_class_kanban" model="ir.ui.view">
+        <field name="name">student.class.kanban</field>
+        <field name="model">student.class</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ansr_kanban" sample="1">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="o_ansr_card_title"/>
+                        <div class="o_ansr_card_sub"><field name="academic_year"/></div>
+                        <div class="o_ansr_card_stat">
+                            <i class="o_ansr_ic o_ansr_ic_users"/> <field name="student_count"/> students
+                        </div>
+                        <div class="o_ansr_card_meter">
+                            <span class="o_ansr_card_meter_label">Attendance</span>
+                            <field name="attendance_rate" widget="progressbar"/>
+                        </div>
+                        <div class="o_ansr_card_foot">
+                            <span class="text-muted">Class teacher</span>
+                            <field name="teacher_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Attendance sheets: day cards -->
+    <record id="view_student_attendance_kanban" model="ir.ui.view">
+        <field name="name">student.attendance.kanban</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ansr_kanban" sample="1">
+                <templates>
+                    <t t-name="card">
+                        <field name="class_id" class="o_ansr_card_title"/>
+                        <div class="o_ansr_card_sub"><field name="date"/></div>
+                        <div class="o_ansr_card_meter">
+                            <span class="o_ansr_card_meter_label">
+                                <field name="present_count"/> / <field name="total_count"/> present
+                            </span>
+                            <field name="attendance_rate" widget="progressbar"/>
+                        </div>
+                        <div class="o_ansr_card_foot">
+                            <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                            <span t-if="record.absent_count.raw_value" class="text-danger">
+                                <field name="absent_count"/> absent
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_student_class" model="ir.actions.act_window">
+        <field name="name">Classes</field>
+        <field name="res_model">student.class</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <record id="action_student_attendance" model="ir.actions.act_window">
+        <field name="name">Attendance Sheets</field>
+        <field name="res_model">student.attendance</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

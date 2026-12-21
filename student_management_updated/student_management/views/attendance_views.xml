@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_student_attendance_list" model="ir.ui.view">
+        <field name="name">student.attendance.list</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'draft'">
+                <field name="date"/>
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <field name="total_count"/>
+                <field name="present_count"/>
+                <field name="absent_count"/>
+                <field name="attendance_rate" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_form" model="ir.ui.view">
+        <field name="name">student.attendance.form</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <form class="o_ansr_form">
+                <header>
+                    <button name="action_load_students" string="Load Students" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_all_present" string="Mark All Present" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="o_ansr_att_summary">
+                        <div class="o_ansr_att_tile o_ansr_att_total">
+                            <span>Students</span><field name="total_count" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_att_tile o_ansr_att_present">
+                            <span>Present</span><field name="present_count" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_att_tile o_ansr_att_absent">
+                            <span>Absent</span><field name="absent_count" nolabel="1"/>
+                        </div>
+                        <div class="o_ansr_att_tile o_ansr_att_rate">
+                            <span>Attendance</span><field name="attendance_rate" widget="progressbar" nolabel="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="class_id" readonly="state == 'done'"/>
+                            <field name="date" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="teacher_id" readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'done'">
+                        <list editable="bottom"
+                              decoration-danger="status == 'absent'"
+                              decoration-warning="status in ('late', 'leave')">
+                            <field name="roll_no" readonly="1"/>
+                            <field name="student_id" readonly="1" force_save="1"/>
+                            <field name="status"/>
+                            <field name="remarks"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_search" model="ir.ui.view">
+        <field name="name">student.attendance.search</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="class_id"/>
+                <field name="date"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_done" string="Confirmed" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Attendance analysis -->
+    <record id="view_student_attendance_line_list" model="ir.ui.view">
+        <field name="name">student.attendance.line.list</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"
+                  decoration-danger="status == 'absent'"
+                  decoration-success="status == 'present'"
+                  decoration-warning="status == 'late'">
+                <field name="date"/>
+                <field name="class_id"/>
+                <field name="roll_no"/>
+                <field name="student_id"/>
+                <field name="status"/>
+                <field name="remarks"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_line_pivot" model="ir.ui.view">
+        <field name="name">student.attendance.line.pivot</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis">
+                <field name="student_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_line_graph" model="ir.ui.view">
+        <field name="name">student.attendance.line.graph</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance by Status" type="bar" stacked="1">
+                <field name="date" interval="day"/>
+                <field name="status"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_line_search" model="ir.ui.view">
+        <field name="name">student.attendance.line.search</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="date"/>
+                <filter name="filter_absent" string="Absent" domain="[('status', '=', 'absent')]"/>
+                <filter name="filter_late" string="Late" domain="[('status', '=', 'late')]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_student" string="Student" context="{'group_by': 'student_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_student_attendance_line" model="ir.actions.act_window">
+        <field name="name">Attendance Analysis</field>
+        <field name="res_model">student.attendance.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('attendance_state', '=', 'done')]</field>
+    </record>
+</odoo>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Student Fee List -->
+    <record id="view_student_fee_list" model="ir.ui.view">
+        <field name="name">student.fee.list</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <list string="Student Fees">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="student_id"/>
+                <field name="fee_type"
+                       widget="badge"
+                       decoration-info="fee_type == 'regular'"
+                       decoration-warning="fee_type == 'late_fine'"/>
+                <field name="late_fine_month" optional="hide"/>
+                <field name="amount"/>
+                <field name="amount_paid"/>
+                <field name="amount_due"/>
+                <field name="payment_status"
+                       widget="badge"
+                       decoration-info="payment_status == 'draft'"
+                       decoration-danger="payment_status == 'unpaid'"
+                       decoration-warning="payment_status == 'partial'"
+                       decoration-success="payment_status == 'paid'"/>
+                <field name="invoice_id"/>
+                <field name="state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Student Fee Form -->
+    <record id="view_student_fee_form" model="ir.ui.view">
+        <field name="name">student.fee.form</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <form string="Student Fee" class="o_ansr_form">
+                <header>
+                    <button name="action_create_invoice"
+                            string="Create Draft Invoice"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_view_invoice"
+                            string="View Invoice"
+                            type="object"
+                            invisible="not invoice_id"/>
+
+                    <field name="payment_status"
+                           widget="statusbar"
+                           statusbar_visible="draft,unpaid,partial,paid"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Fee Details">
+                            <field name="student_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="fee_type"
+                                   readonly="state != 'draft'"/>
+                            <field name="late_fine_month"
+                                   invisible="fee_type != 'late_fine'"
+                                   readonly="1"/>
+                            <field name="date"
+                                   readonly="state != 'draft'"/>
+                            <field name="due_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="amount"
+                                   readonly="state != 'draft'"/>
+                        </group>
+
+                        <group string="Invoice and Payment">
+                            <field name="partner_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="amount_paid" readonly="1"/>
+                            <field name="amount_due" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-info"
+                         role="alert"
+                         invisible="not invoice_id">
+                        Invoice create ho chuka hai. Invoice ko open
+                        karke Invoicing app mein review aur post karein.
+                        Uske baad payment register ki ja sakti hai.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Student Fee Search -->
+    <record id="view_student_fee_search" model="ir.ui.view">
+        <field name="name">student.fee.search</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <search string="Search Student Fees">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="partner_id"/>
+
+                <filter name="filter_late_fine"
+                        string="Late Fines"
+                        domain="[('fee_type', '=', 'late_fine')]"/>
+
+                <filter name="filter_regular_fee"
+                        string="Regular Fees"
+                        domain="[('fee_type', '=', 'regular')]"/>
+
+                <filter name="filter_draft"
+                        string="Draft"
+                        domain="[('payment_status', '=', 'draft')]"/>
+
+                <filter name="filter_unpaid"
+                        string="Unpaid"
+                        domain="[('payment_status', '=', 'unpaid')]"/>
+
+                <filter name="filter_partial"
+                        string="Partial"
+                        domain="[('payment_status', '=', 'partial')]"/>
+
+                <filter name="filter_paid"
+                        string="Paid"
+                        domain="[('payment_status', '=', 'paid')]"/>
+
+                <group>
+                    <filter name="group_student"
+                            string="Student"
+                            context="{'group_by': 'student_id'}"/>
+
+                    <filter name="group_fee_type"
+                            string="Fee Type"
+                            context="{'group_by': 'fee_type'}"/>
+
+                    <filter name="group_status"
+                            string="Payment Status"
+                            context="{'group_by': 'payment_status'}"/>
+
+                    <filter name="group_date"
+                            string="Fee Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Student Fee Action -->
+    <record id="action_student_fee" model="ir.actions.act_window">
+        <field name="name">Register Payment</field>
+        <field name="res_model">student.fee</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_student_fee_search"/>
+    </record>
+
+    <!-- Payment Status Action -->
+    <record id="action_student_fee_status" model="ir.actions.act_window">
+        <field name="name">Payment Status</field>
+        <field name="res_model">student.fee</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_student_fee_search"/>
+    </record>
+
+    <!-- Fee History Action -->
+    <record id="action_student_fee_history" model="ir.actions.act_window">
+        <field name="name">Fee History</field>
+        <field name="res_model">student.fee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('invoice_id', '!=', False)]</field>
+        <field name="search_view_id" ref="view_student_fee_search"/>
+    </record>
+
+</odoo>
