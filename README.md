@@ -1,1 +1,1 @@
-# Odoo_customaddons
+# Odoo_custom_addons
