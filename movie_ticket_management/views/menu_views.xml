@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_movie_ticket_root"
+        name="Movie Ticket Management"
+        web_icon="movie_ticket_management,static/description/icon.png"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_configuration"
+        name="Configuration"
+        parent="menu_movie_ticket_root"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_movies"
+        name="Movies"
+        parent="menu_movie_ticket_configuration"
+        action="action_movie_ticket_movie"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_cinemas"
+        name="Cinemas"
+        parent="menu_movie_ticket_configuration"
+        action="action_movie_ticket_cinema"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_screens"
+        name="Screens"
+        parent="menu_movie_ticket_configuration"
+        action="action_movie_ticket_screen"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_seats"
+        name="Seats"
+        parent="menu_movie_ticket_configuration"
+        action="action_movie_ticket_seat"
+        sequence="40"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_showtimes"
+        name="Showtimes"
+        parent="menu_movie_ticket_root"
+        action="action_movie_ticket_showtime"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_bookings"
+        name="Bookings"
+        parent="menu_movie_ticket_root"
+        action="action_movie_ticket_booking"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_movie_ticket_tickets"
+        name="Tickets"
+        parent="menu_movie_ticket_root"
+        action="action_movie_ticket_ticket"
+        sequence="40"
+    />
+
+</odoo>

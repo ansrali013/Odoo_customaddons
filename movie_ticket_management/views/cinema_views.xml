@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_movie_ticket_cinema_list" model="ir.ui.view">
+        <field name="name">movie.ticket.cinema.list</field>
+        <field name="model">movie.ticket.cinema</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="city"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_movie_ticket_cinema_form" model="ir.ui.view">
+        <field name="name">movie.ticket.cinema.form</field>
+        <field name="model">movie.ticket.cinema</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Address">
+                            <field name="street"/>
+                            <field name="city"/>
+                        </group>
+                        <group string="Contact Details">
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_movie_ticket_cinema" model="ir.actions.act_window">
+        <field name="name">Cinemas</field>
+        <field name="res_model">movie.ticket.cinema</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

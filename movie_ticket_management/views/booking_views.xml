@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Booking List View -->
+    <record id="view_movie_ticket_booking_list" model="ir.ui.view">
+        <field name="name">movie.ticket.booking.list</field>
+        <field name="model">movie.ticket.booking</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="showtime_id"/>
+                <field name="booking_date"/>
+                <field name="sale_order_id"/>
+                <field name="total_amount"/>
+                <field name="state"/>
+                <field name="payment_state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Booking Form View -->
+    <record id="view_movie_ticket_booking_form" model="ir.ui.view">
+        <field name="name">movie.ticket.booking.form</field>
+        <field name="model">movie.ticket.booking</field>
+        <field name="arch" type="xml">
+            <form>
+
+                <header>
+                    <button
+                        name="action_confirm"
+                        string="Confirm Booking"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft'"
+                    />
+
+                    <button
+                        name="action_cancel"
+                        string="Cancel Booking"
+                        type="object"
+                        invisible="state != 'confirmed'"
+                    />
+
+                    <button
+                        name="action_confirm_sale_order"
+                        string="Confirm Sales Order"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'confirmed' or not sale_order_id or sale_order_id.state not in ['draft', 'sent']"
+                    />
+
+                    <button
+                        name="action_create_invoice"
+                        string="Create Invoice"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'confirmed' or not sale_order_id or sale_order_id.state != 'sale'"
+                    />
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,confirmed,cancelled"
+                    />
+                </header>
+
+                <sheet>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Booking Details">
+                            <field
+                                name="partner_id"
+                                readonly="state != 'draft'"
+                            />
+                            <field
+                                name="showtime_id"
+                                readonly="state != 'draft'"
+                            />
+                            <field
+                                name="seat_ids"
+                                widget="many2many_tags"
+                                readonly="state != 'draft'"
+                            />
+                            <field name="booking_date"/>
+                            <field name="sale_order_id" readonly="1"/>
+                        </group>
+
+                        <group string="Payment Details">
+                            <field name="total_amount"/>
+                            <field name="currency_id"/>
+                            <field name="payment_state" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Generated Tickets -->
+                    <notebook>
+                        <page string="Generated Tickets">
+                            <field name="ticket_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="seat_id"/>
+                                    <field name="ticket_price"/>
+                                    <field name="state"/>
+                                    <field name="check_in_time"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Booking Action -->
+    <record id="action_movie_ticket_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">movie.ticket.booking</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

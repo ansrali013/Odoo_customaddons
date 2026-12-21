@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_movie_ticket_movie,movie ticket movie access,movie.ticket.movie,base.group_user,crud,
+access_movie_ticket_cinema,movie ticket cinema access,movie.ticket.cinema,base.group_user,crud,
+access_movie_ticket_screen,movie ticket screen access,movie.ticket.screen,base.group_user,crud,
+access_movie_ticket_seat,movie ticket seat access,movie.ticket.seat,base.group_user,crud,
+access_movie_ticket_showtime,movie ticket showtime access,movie.ticket.showtime,base.group_user,crud,
+access_movie_ticket_booking,movie ticket booking access,movie.ticket.booking,base.group_user,crud,
+access_movie_ticket_ticket,movie ticket ticket access,movie.ticket.ticket,base.group_user,crud,

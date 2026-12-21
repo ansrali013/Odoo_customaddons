@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Booking Sequence -->
+        <record id="seq_movie_booking" model="ir.sequence">
+            <field name="name">Movie Booking</field>
+            <field name="code">movie.ticket.booking</field>
+            <field name="prefix">BOOK/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <!-- Ticket Sequence -->
+        <record id="seq_movie_ticket" model="ir.sequence">
+            <field name="name">Movie Ticket</field>
+            <field name="code">movie.ticket.ticket</field>
+            <field name="prefix">TKT/</field>
+            <field name="padding">6</field>
+        </record>
+
+        <!-- Showtime Sequence -->
+        <record id="seq_movie_showtime" model="ir.sequence">
+            <field name="name">Movie Showtime</field>
+            <field name="code">movie.ticket.showtime</field>
+            <field name="prefix">SHOW/</field>
+            <field name="padding">5</field>
+        </record>
+
+    </data>
+</odoo>

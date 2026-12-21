@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ticket List View -->
+    <record id="view_movie_ticket_ticket_list" model="ir.ui.view">
+        <field name="name">movie.ticket.ticket.list</field>
+        <field name="model">movie.ticket.ticket</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="partner_id"/>
+                <field name="showtime_id"/>
+                <field name="seat_id"/>
+                <field name="ticket_price"/>
+                <field name="state"/>
+                <field name="check_in_time"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Ticket Form View -->
+    <record id="view_movie_ticket_ticket_form" model="ir.ui.view">
+        <field name="name">movie.ticket.ticket.form</field>
+        <field name="model">movie.ticket.ticket</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_check_in"
+                        string="Check In"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'valid'"
+                    />
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="valid,used,cancelled"
+                    />
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Ticket Details">
+                            <field name="booking_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="showtime_id" readonly="1"/>
+                            <field name="seat_id" readonly="1"/>
+                        </group>
+
+                        <group string="Ticket Status">
+                            <field name="ticket_price" readonly="1"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="check_in_time" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Ticket Action -->
+    <record id="action_movie_ticket_ticket" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="res_model">movie.ticket.ticket</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

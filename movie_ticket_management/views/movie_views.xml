@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_movie_ticket_movie_list" model="ir.ui.view">
+        <field name="name">movie.ticket.movie.list</field>
+        <field name="model">movie.ticket.movie</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="genre"/>
+                <field name="duration"/>
+                <field name="release_date"/>
+                <field name="language"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_movie_ticket_movie_form" model="ir.ui.view">
+        <field name="name">movie.ticket.movie.form</field>
+        <field name="model">movie.ticket.movie</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="poster" widget="image"
+                           class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="genre"/>
+                            <field name="duration"/>
+                            <field name="release_date"/>
+                        </group>
+                        <group>
+                            <field name="language"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_movie_ticket_movie" model="ir.actions.act_window">
+        <field name="name">Movies</field>
+        <field name="res_model">movie.ticket.movie</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

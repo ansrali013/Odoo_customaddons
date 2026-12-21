@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="movie_ticket_management.MovieTicketDashboard">
+        <div class="o_movie_dashboard">
+
+            <!-- Header -->
+            <header class="mtm-header">
+                <div class="mtm-brand">
+                <img class="mtm-logo" alt="Cinema Central logo"
+                     src="/movie_ticket_management/static/src/img/logo.png"/>
+                <div class="mtm-title">
+                    <h1>Cinema Central</h1>
+                    <p>
+                        Movie ticket management
+                        <span t-if="this.cinemaName" class="mtm-scope">
+                            Showing <t t-out="this.cinemaName"/>
+                        </span>
+                        <span t-if="this.state.lastUpdated" class="mtm-updated">
+                            Updated at <t t-out="this.state.lastUpdated"/>
+                        </span>
+                    </p>
+                </div>
+                </div>
+
+                <div class="mtm-controls">
+                    <label class="mtm-select" t-if="this.state.cinemas.length > 1">
+                        <i class="fa fa-building"/>
+                        <select aria-label="Cinema"
+                                t-on-change="(ev) => this.setCinema(ev.target.value)">
+                            <option value="0" t-att-selected="!this.state.cinemaId">All cinemas</option>
+                            <t t-foreach="this.state.cinemas" t-as="cinema" t-key="cinema.id">
+                                <option t-att-value="cinema.id"
+                                        t-att-selected="this.state.cinemaId === cinema.id">
+                                    <t t-out="cinema.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </label>
+
+                    <div class="mtm-period" role="group" aria-label="Reporting period">
+                        <t t-foreach="this.periods" t-as="days" t-key="days">
+                            <button type="button"
+                                    t-att-class="{ active: this.state.period === days }"
+                                    t-att-aria-pressed="this.state.period === days"
+                                    t-on-click="() => this.setPeriod(days)">
+                                <t t-out="days"/> days
+                            </button>
+                        </t>
+                    </div>
+
+                    <button type="button" class="mtm-btn-ghost"
+                            t-att-disabled="this.state.refreshing"
+                            t-on-click="() => this.loadDashboardData()">
+                        <i class="fa fa-refresh" t-att-class="{ 'fa-spin': this.state.refreshing }"/>
+                        Refresh
+                    </button>
+
+                    <button type="button" class="mtm-btn-accent"
+                            t-on-click="() => this.newBooking()">
+                        <i class="fa fa-plus"/>
+                        New booking
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading -->
+            <t t-if="this.state.loading">
+                <div class="mtm-loading">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p>Loading dashboard data</p>
+                </div>
+            </t>
+
+            <!-- Error -->
+            <t t-elif="this.state.error">
+                <div class="mtm-error" role="alert">
+                    <strong>The dashboard could not load.</strong>
+                    <span>Check your connection and select Refresh to try again.</span>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div t-att-class="{ 'mtm-body': true, 'is-refreshing': this.state.refreshing }">
+
+                    <!-- Navigation with live counts -->
+                    <nav class="mtm-nav" aria-label="Manage">
+                        <button type="button" t-on-click="() => this.openMovies()">
+                            <i class="fa fa-film"/> Movies
+                            <b><t t-out="this.state.totals.movies"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openCinemas()">
+                            <i class="fa fa-building"/> Cinemas
+                            <b><t t-out="this.state.totals.cinemas"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openShows()">
+                            <i class="fa fa-calendar"/> Showtimes
+                            <b><t t-out="this.state.totals.shows"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openBookings()">
+                            <i class="fa fa-ticket"/> All bookings
+                            <b><t t-out="this.state.totals.bookings"/></b>
+                        </button>
+                    </nav>
+
+                    <!-- Revenue + upcoming shows -->
+                    <section class="mtm-hero">
+
+                        <div class="mtm-panel mtm-revenue">
+                            <div class="mtm-revenue-head">
+                                <div>
+                                    <div class="mtm-label">
+                                        Paid revenue, last <t t-out="this.state.period"/> days
+                                    </div>
+                                    <div class="mtm-amount">
+                                        <t t-out="this.formatAmount(this.state.kpi.paidRevenue)"/>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="mtm-pending"
+                                        t-att-disabled="!this.state.kpi.unpaidBookings"
+                                        t-on-click="() => this.openPendingPayments()">
+                                    <span class="mtm-label">Awaiting payment</span>
+                                    <span class="mtm-pending-amount">
+                                        <t t-out="this.formatAmount(this.state.kpi.pendingRevenue)"/>
+                                    </span>
+                                    <span class="mtm-muted">
+                                        <t t-out="this.state.kpi.unpaidBookings"/> confirmed bookings
+                                    </span>
+                                </button>
+                            </div>
+
+                            <svg class="mtm-chart" viewBox="0 0 720 240"
+                                 preserveAspectRatio="xMidYMid meet"
+                                 role="img" aria-label="Revenue per day">
+                                <t t-foreach="this.state.chart.ticks" t-as="tick" t-key="tick_index">
+                                    <line class="grid-line" x1="48" t-att-y1="tick.y" x2="712" t-att-y2="tick.y"/>
+                                    <text class="axis-label" x="42" t-att-y="tick.y + 4" text-anchor="end">
+                                        <t t-out="tick.label"/>
+                                    </text>
+                                </t>
+
+                                <t t-foreach="this.state.chart.bars" t-as="bar" t-key="bar_index">
+                                    <g class="bar-group">
+                                        <title><t t-out="bar.title"/></title>
+                                        <rect class="bar-hit" t-att-x="bar.slotX" t-att-y="this.state.chart.plotTop"
+                                              t-att-width="bar.slotW" t-att-height="this.state.chart.plotHeight"/>
+                                        <rect class="bar-paid" t-att-x="bar.x" t-att-y="bar.yPaid"
+                                              t-att-width="bar.w" t-att-height="bar.hPaid" rx="2"/>
+                                        <rect class="bar-pending" t-att-x="bar.x" t-att-y="bar.yPending"
+                                              t-att-width="bar.w" t-att-height="bar.hPending" rx="2"/>
+                                    </g>
+                                </t>
+
+                                <t t-foreach="this.state.chart.labels" t-as="lbl" t-key="lbl_index">
+                                    <text class="axis-label" t-att-x="lbl.x" y="234" text-anchor="middle">
+                                        <t t-out="lbl.text"/>
+                                    </text>
+                                </t>
+                            </svg>
+
+                            <div class="mtm-legend-row">
+                                <span><i class="swatch swatch-paid"/> Paid</span>
+                                <span><i class="swatch swatch-pending"/> Confirmed, not yet paid</span>
+                            </div>
+                        </div>
+
+                        <div class="mtm-panel mtm-shows">
+                            <div class="mtm-panel-head">
+                                <h3>Coming up</h3>
+                                <button type="button" class="mtm-link" t-on-click="() => this.openShows()">
+                                    All showtimes
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.upcomingShows.length">
+                                <p class="mtm-empty">
+                                    No upcoming showtimes. Add one from Showtimes to start selling seats.
+                                </p>
+                            </t>
+
+                            <ul class="mtm-stubs">
+                                <t t-foreach="this.state.upcomingShows" t-as="show" t-key="show.id">
+                                    <li>
+                                        <button type="button" class="mtm-stub"
+                                                t-on-click="() => this.openShow(show.id)">
+                                            <span class="stub-date">
+                                                <span class="stub-weekday"><t t-out="show.weekday"/></span>
+                                                <span class="stub-day"><t t-out="show.day"/></span>
+                                                <span class="stub-month"><t t-out="show.month"/></span>
+                                            </span>
+                                            <span class="stub-body">
+                                                <span class="stub-movie"><t t-out="show.movie"/></span>
+                                                <span class="stub-meta">
+                                                    <t t-out="show.time"/>, <t t-out="show.screen"/>
+                                                </span>
+                                                <span class="stub-occupancy">
+                                                    <span class="occupancy-track">
+                                                        <span class="occupancy-fill"
+                                                              t-att-style="'width:' + show.pct + '%'"/>
+                                                    </span>
+                                                    <span class="occupancy-text">
+                                                        <t t-if="show.capacity">
+                                                            <t t-out="show.sold"/> of <t t-out="show.capacity"/> seats sold
+                                                        </t>
+                                                        <t t-else="">
+                                                            <t t-out="show.sold"/> seats sold
+                                                        </t>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- Key figures -->
+                    <section class="mtm-figures">
+                        <button type="button" t-on-click="() => this.openPeriodBookings()">
+                            <span class="figure-value"><t t-out="this.state.kpi.bookings"/></span>
+                            <span class="figure-label">Bookings made</span>
+                        </button>
+                        <button type="button" t-on-click="() => this.openPeriodTickets()">
+                            <span class="figure-value"><t t-out="this.state.kpi.tickets"/></span>
+                            <span class="figure-label">Tickets sold</span>
+                        </button>
+                        <button type="button" t-on-click="() => this.openCheckinsToday()">
+                            <span class="figure-value"><t t-out="this.state.kpi.checkinsToday"/></span>
+                            <span class="figure-label">Checked in today</span>
+                        </button>
+                        <div class="figure-static">
+                            <span class="figure-value"><t t-out="this.state.kpi.paidShare"/>%</span>
+                            <span class="figure-label">Confirmed bookings paid</span>
+                        </div>
+                    </section>
+
+                    <!-- Status + top movies -->
+                    <section class="mtm-split">
+
+                        <div class="mtm-panel">
+                            <div class="mtm-panel-head">
+                                <h3>Booking status</h3>
+                            </div>
+
+                            <div class="mtm-donut-wrap">
+                                <svg class="mtm-donut" viewBox="0 0 140 140" role="img"
+                                     aria-label="Bookings by status">
+                                    <circle class="donut-track" cx="70" cy="70" r="52"/>
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <circle class="donut-seg" cx="70" cy="70" r="52"
+                                                t-att-stroke="seg.color"
+                                                t-att-stroke-dasharray="seg.dasharray"
+                                                t-att-stroke-dashoffset="seg.offset"
+                                                transform="rotate(-90 70 70)"/>
+                                    </t>
+                                    <text class="donut-total" x="70" y="68" text-anchor="middle">
+                                        <t t-out="this.state.donutTotal"/>
+                                    </text>
+                                    <text class="donut-caption" x="70" y="86" text-anchor="middle">bookings</text>
+                                </svg>
+
+                                <ul class="mtm-legend">
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <li>
+                                            <i class="swatch" t-att-style="'background:' + seg.color"/>
+                                            <span><t t-out="seg.label"/></span>
+                                            <b><t t-out="seg.value"/></b>
+                                        </li>
+                                    </t>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mtm-panel">
+                            <div class="mtm-panel-head">
+                                <h3>Top movies</h3>
+                                <span class="mtm-muted">By tickets sold</span>
+                            </div>
+
+                            <t t-if="!this.state.topMovies.length">
+                                <p class="mtm-empty">
+                                    No confirmed bookings in this period yet.
+                                </p>
+                            </t>
+
+                            <ol class="mtm-top">
+                                <t t-foreach="this.state.topMovies" t-as="movie" t-key="movie.name">
+                                    <li>
+                                        <div class="top-line">
+                                            <span class="top-name"><t t-out="movie.name"/></span>
+                                            <span class="top-count">
+                                                <t t-out="movie.tickets"/> tickets
+                                            </span>
+                                        </div>
+                                        <div class="top-track">
+                                            <span class="top-fill" t-att-style="'width:' + movie.pct + '%'"/>
+                                        </div>
+                                        <div class="top-revenue mtm-muted">
+                                            <t t-out="movie.revenue"/> booked
+                                        </div>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Recent bookings -->
+                    <section class="mtm-panel">
+                        <div class="mtm-panel-head">
+                            <h3>Latest bookings</h3>
+                            <button type="button" class="mtm-link" t-on-click="() => this.openBookings()">
+                                View all bookings
+                            </button>
+                        </div>
+
+                        <t t-if="!this.state.recentBookings.length">
+                            <p class="mtm-empty">
+                                No bookings in this period. Select New booking to create the first one.
+                            </p>
+                        </t>
+
+                        <div class="mtm-table-wrap" t-if="this.state.recentBookings.length">
+                            <table class="mtm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Movie</th>
+                                        <th class="num">Seats</th>
+                                        <th class="num">Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment</th>
+                                        <th>Booked</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="this.state.recentBookings" t-as="row" t-key="row.id">
+                                        <tr tabindex="0" role="link"
+                                            t-on-click="() => this.openBooking(row.id)"
+                                            t-on-keydown="(ev) => this.onRowKeydown(ev, row.id)">
+                                            <td class="ref"><t t-out="row.name"/></td>
+                                            <td><t t-out="row.partner"/></td>
+                                            <td><t t-out="row.movie"/></td>
+                                            <td class="num"><t t-out="row.seats"/></td>
+                                            <td class="num"><t t-out="row.amount"/></td>
+                                            <td>
+                                                <span t-att-class="'pill pill-' + row.state">
+                                                    <t t-out="row.stateLabel"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <t t-if="row.state === 'confirmed'">
+                                                    <span t-att-class="row.isPaid ? 'pill pill-paid' : 'pill pill-unpaid'">
+                                                        <t t-out="row.paymentLabel"/>
+                                                    </span>
+                                                </t>
+                                            </td>
+                                            <td class="mtm-muted"><t t-out="row.when"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <p t-if="this.state.truncated" class="mtm-note">
+                        This period has more bookings than the dashboard can total, so figures cover the most recent ones. Choose a shorter period for exact totals.
+                    </p>
+
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>
