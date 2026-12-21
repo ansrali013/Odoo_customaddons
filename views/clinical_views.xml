@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================== PRESCRIPTION ========================= -->
+    <record id="view_hospital_prescription_list" model="ir.ui.view">
+        <field name="name">hospital.prescription.list</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <list string="Prescriptions" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="prescription_date"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_prescription_form" model="ir.ui.view">
+        <field name="name">hospital.prescription.form</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <form string="Prescription">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_dispense" type="object" string="Dispense" class="btn-primary" invisible="state != 'confirmed'" groups="hospital_management.group_hospital_pharmacist"/>
+                    <button name="%(action_report_prescription)d" type="action" string="Print" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'"/>
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_dispensing" icon="vaccines" icon_class="oi-filled" invisible="dispensing_count == 0">
+                            <field name="dispensing_count" widget="statinfo" string="Dispensing"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="doctor_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="prescription_date"/>
+                            <field name="appointment_id"/>
+                        </group>
+                    </group>
+                    <field name="diagnosis" placeholder="Diagnosis"/>
+                    <notebook>
+                        <page string="Medicines" name="medicines">
+                            <field name="medicine_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="medicine_id" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="dosage"/>
+                                    <field name="frequency"/>
+                                    <field name="duration"/>
+                                    <field name="instructions"/>
+                                    <field name="dispensed_qty" optional="show"/>
+                                    <field name="remaining_qty" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Doctor notes" name="notes">
+                            <field name="notes" placeholder="Notes for the pharmacist or patient"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hospital_prescription_search" model="ir.ui.view">
+        <field name="name">hospital.prescription.search</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <group>
+                    <filter string="Doctor" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter string="Patient" name="group_patient" context="{'group_by': 'patient_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hospital_prescription" model="ir.actions.act_window">
+        <field name="name">Prescriptions</field>
+        <field name="res_model">hospital.prescription</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_prescription_search"/>
+    </record>
+
+    <!-- ============================= LAB TEST ========================== -->
+    <record id="view_hospital_lab_test_list" model="ir.ui.view">
+        <field name="name">hospital.lab.test.list</field>
+        <field name="model">hospital.lab.test</field>
+        <field name="arch" type="xml">
+            <list string="Lab Tests" decoration-danger="priority == 'urgent' and state in ('requested', 'in_progress')" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="test_date"/>
+                <field name="patient_id"/>
+                <field name="test_name"/>
+                <field name="doctor_id"/>
+                <field name="priority" widget="badge" decoration-danger="priority == 'urgent'"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-info="state == 'in_progress'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_lab_test_form" model="ir.ui.view">
+        <field name="name">hospital.lab.test.form</field>
+        <field name="model">hospital.lab.test</field>
+        <field name="arch" type="xml">
+            <form string="Lab Test">
+                <header>
+                    <button name="action_request" type="object" string="Request" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Start processing" class="btn-primary" invisible="state != 'requested'" groups="hospital_management.group_hospital_lab"/>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary" invisible="state != 'in_progress'" groups="hospital_management.group_hospital_lab"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('completed', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state not in ('draft', 'requested')"/>
+                            <field name="test_name" readonly="state not in ('draft', 'requested')"/>
+                            <field name="doctor_id"/>
+                        </group>
+                        <group>
+                            <field name="priority"/>
+                            <field name="test_date"/>
+                            <field name="technician_id"/>
+                            <field name="result_date"/>
+                        </group>
+                    </group>
+                    <separator string="Result"/>
+                    <field name="result" readonly="state not in ('in_progress', 'completed')" placeholder="Enter the findings once the test is in progress"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hospital_lab_test_search" model="ir.ui.view">
+        <field name="name">hospital.lab.test.search</field>
+        <field name="model">hospital.lab.test</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="test_name"/>
+                <field name="patient_id"/>
+                <filter string="Pending" name="pending" domain="[('state', 'in', ('requested', 'in_progress'))]"/>
+                <filter string="Urgent" name="urgent" domain="[('priority', '=', 'urgent')]"/>
+                <filter string="Completed" name="completed" domain="[('state', '=', 'completed')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Patient" name="group_patient" context="{'group_by': 'patient_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hospital_lab_test" model="ir.actions.act_window">
+        <field name="name">Lab Tests</field>
+        <field name="res_model">hospital.lab.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_lab_test_search"/>
+    </record>
+
+    <!-- ======================== NURSE ASSIGNMENT ======================= -->
+    <record id="view_hospital_nurse_assignment_list" model="ir.ui.view">
+        <field name="name">hospital.nurse.assignment.list</field>
+        <field name="model">hospital.nurse.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Nurse Assignments" decoration-muted="state in ('completed', 'cancelled')">
+                <field name="name"/>
+                <field name="assignment_date"/>
+                <field name="nurse_id"/>
+                <field name="patient_id"/>
+                <field name="admission_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_progress'" decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_nurse_assignment_form" model="ir.ui.view">
+        <field name="name">hospital.nurse.assignment.form</field>
+        <field name="model">hospital.nurse.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Nurse Assignment">
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'assigned'"/>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('completed', 'cancelled')"/>
+                    <button name="action_reset" type="object" string="Reset" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="assigned,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="nurse_id"/>
+                            <field name="patient_id"/>
+                            <field name="admission_id" domain="[('patient_id', '=', patient_id)]"/>
+                        </group>
+                        <group>
+                            <field name="assignment_date"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Care notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_hospital_nurse_assignment" model="ir.actions.act_window">
+        <field name="name">Nurse Assignments</field>
+        <field name="res_model">hospital.nurse.assignment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

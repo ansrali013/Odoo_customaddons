@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_medicine_stock_wizard_form" model="ir.ui.view">
+        <field name="name">hospital.medicine.stock.wizard.form</field>
+        <field name="model">hospital.medicine.stock.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Receive Stock">
+                <group>
+                    <field name="medicine_id" readonly="1"/>
+                    <field name="quantity"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Add to stock" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

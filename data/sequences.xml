@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_patient" model="ir.sequence">
+        <field name="name">Patient</field>
+        <field name="code">hospital.patient</field>
+        <field name="prefix">PAT-</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_appointment" model="ir.sequence">
+        <field name="name">Appointment</field>
+        <field name="code">hospital.appointment</field>
+        <field name="prefix">APT/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_admission" model="ir.sequence">
+        <field name="name">Admission</field>
+        <field name="code">hospital.admission</field>
+        <field name="prefix">ADM/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_prescription" model="ir.sequence">
+        <field name="name">Prescription</field>
+        <field name="code">hospital.prescription</field>
+        <field name="prefix">RX/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_lab_test" model="ir.sequence">
+        <field name="name">Lab Test</field>
+        <field name="code">hospital.lab.test</field>
+        <field name="prefix">LAB/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_bill" model="ir.sequence">
+        <field name="name">Hospital Bill</field>
+        <field name="code">hospital.bill</field>
+        <field name="prefix">BILL/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_emergency" model="ir.sequence">
+        <field name="name">Emergency Case</field>
+        <field name="code">hospital.emergency</field>
+        <field name="prefix">ER/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_nurse_assignment" model="ir.sequence">
+        <field name="name">Nurse Assignment</field>
+        <field name="code">hospital.nurse.assignment</field>
+        <field name="prefix">NA/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_dispensing" model="ir.sequence">
+        <field name="name">Medicine Dispensing</field>
+        <field name="code">hospital.medicine.dispensing</field>
+        <field name="prefix">DSP/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_medicine" model="ir.sequence">
+        <field name="name">Medicine</field>
+        <field name="code">hospital.medicine</field>
+        <field name="prefix">MED-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

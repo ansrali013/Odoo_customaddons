@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_emergency_list" model="ir.ui.view">
+        <field name="name">hospital.emergency.list</field>
+        <field name="model">hospital.emergency</field>
+        <field name="arch" type="xml">
+            <list string="Emergency Cases" decoration-danger="priority == 'critical' and state in ('waiting', 'in_treatment')" decoration-warning="priority == 'high' and state in ('waiting', 'in_treatment')" decoration-muted="state in ('discharged', 'cancelled')">
+                <field name="name"/>
+                <field name="arrival_date"/>
+                <field name="patient_name"/>
+                <field name="doctor_id"/>
+                <field name="priority" widget="badge" decoration-danger="priority == 'critical'" decoration-warning="priority == 'high'" decoration-info="priority == 'medium'" decoration-success="priority == 'low'"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_treatment'" decoration-warning="state == 'admitted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hospital_emergency_kanban" model="ir.ui.view">
+        <field name="name">hospital.emergency.kanban</field>
+        <field name="model">hospital.emergency</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" highlight_color="color" sample="1">
+                <field name="color"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="patient_name" class="fw-bold"/>
+                            <field name="priority" widget="badge" decoration-danger="priority == 'critical'" decoration-warning="priority == 'high'" decoration-info="priority == 'medium'" decoration-success="priority == 'low'"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/></div>
+                        <div t-if="record.symptoms.raw_value" class="small text-truncate"><field name="symptoms"/></div>
+                        <div class="d-flex justify-content-between mt-1 small">
+                            <field name="arrival_date" widget="datetime"/>
+                            <field name="doctor_id"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hospital_emergency_form" model="ir.ui.view">
+        <field name="name">hospital.emergency.form</field>
+        <field name="model">hospital.emergency</field>
+        <field name="arch" type="xml">
+            <form string="Emergency Case">
+                <header>
+                    <button name="action_start_treatment" type="object" string="Start treatment" class="btn-primary" invisible="state != 'waiting'"/>
+                    <button name="action_admit" type="object" string="Admit to ward" class="btn-primary" invisible="state not in ('waiting', 'in_treatment')"/>
+                    <button name="action_discharge" type="object" string="Discharge" invisible="state != 'in_treatment'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('waiting', 'in_treatment')"/>
+                    <button name="action_reset" type="object" string="Back to waiting" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting,in_treatment,admitted,discharged"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="patient_name"/>
+                            <field name="contact_phone" widget="phone"/>
+                        </group>
+                        <group>
+                            <field name="priority"/>
+                            <field name="doctor_id"/>
+                            <field name="arrival_date"/>
+                        </group>
+                    </group>
+                    <field name="symptoms" placeholder="Symptoms and first observations"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_emergency_search" model="ir.ui.view">
+        <field name="name">hospital.emergency.search</field>
+        <field name="model">hospital.emergency</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_name"/>
+                <field name="doctor_id"/>
+                <filter string="Open cases" name="open" domain="[('state', 'in', ('waiting', 'in_treatment'))]"/>
+                <filter string="Critical" name="critical" domain="[('priority', '=', 'critical')]"/>
+                <filter string="Unassigned" name="unassigned" domain="[('doctor_id', '=', False)]"/>
+                <group>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Doctor" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_emergency" model="ir.actions.act_window">
+        <field name="name">Emergency</field>
+        <field name="res_model">hospital.emergency</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_hospital_emergency_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_bill_list" model="ir.ui.view">
+        <field name="name">hospital.bill.list</field>
+        <field name="model">hospital.bill</field>
+        <field name="arch" type="xml">
+            <list string="Bills" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="bill_date"/>
+                <field name="patient_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="payment_method" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-warning="state == 'confirmed'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_bill_form" model="ir.ui.view">
+        <field name="name">hospital.bill.form</field>
+        <field name="model">hospital.bill</field>
+        <field name="arch" type="xml">
+            <form string="Bill">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Register payment" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="%(action_report_bill)d" type="action" string="Print" invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('paid', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state not in ('cancelled', 'paid')" groups="hospital_management.group_hospital_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Paid" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="admission_id" readonly="state != 'draft'"/>
+                            <field name="appointment_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="bill_date"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payment_method"/>
+                            <field name="paid_date" invisible="state != 'paid'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Charges" name="charges">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes"><field name="description" placeholder="Internal notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hospital_bill_search" model="ir.ui.view">
+        <field name="name">hospital.bill.search</field>
+        <field name="model">hospital.bill</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Awaiting payment" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Paid" name="paid" domain="[('state', '=', 'paid')]"/>
+                <group>
+                    <filter string="Patient" name="group_patient" context="{'group_by': 'patient_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'bill_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hospital_bill" model="ir.actions.act_window">
+        <field name="name">Bills</field>
+        <field name="res_model">hospital.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_bill_search"/>
+    </record>
+</odoo>

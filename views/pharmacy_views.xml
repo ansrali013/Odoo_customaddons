@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================ MEDICINE =========================== -->
+    <record id="view_hospital_medicine_list" model="ir.ui.view">
+        <field name="name">hospital.medicine.list</field>
+        <field name="model">hospital.medicine</field>
+        <field name="arch" type="xml">
+            <list string="Medicines" decoration-danger="stock_qty &lt;= 0" decoration-warning="is_low_stock and stock_qty &gt; 0">
+                <field name="medicine_code"/>
+                <field name="name"/>
+                <field name="medicine_type"/>
+                <field name="manufacturer" optional="show"/>
+                <field name="unit_price"/>
+                <field name="stock_qty"/>
+                <field name="reorder_level" optional="hide"/>
+                <field name="is_low_stock" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_medicine_form" model="ir.ui.view">
+        <field name="name">hospital.medicine.form</field>
+        <field name="model">hospital.medicine</field>
+        <field name="arch" type="xml">
+            <form string="Medicine">
+                <header>
+                    <button name="action_receive_stock" type="object" string="Receive stock" class="btn-primary" groups="hospital_management.group_hospital_pharmacist"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Low stock" bg_color="text-bg-warning" invisible="not is_low_stock or not active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Medicine name"/></h1>
+                        <h3 class="text-muted"><field name="medicine_code"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="medicine_type"/>
+                            <field name="manufacturer"/>
+                            <field name="active" invisible="1"/>
+                            <field name="is_low_stock" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="unit_price"/>
+                            <field name="stock_qty" readonly="1"/>
+                            <field name="reorder_level"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description, storage, notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hospital_medicine_search" model="ir.ui.view">
+        <field name="name">hospital.medicine.search</field>
+        <field name="model">hospital.medicine</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('medicine_code', 'ilike', self)]" string="Medicine"/>
+                <field name="manufacturer"/>
+                <filter string="Low stock" name="low_stock" domain="[('is_low_stock', '=', True)]"/>
+                <filter string="Out of stock" name="out_of_stock" domain="[('stock_qty', '&lt;=', 0)]"/>
+                <group>
+                    <filter string="Type" name="group_type" context="{'group_by': 'medicine_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hospital_medicine" model="ir.actions.act_window">
+        <field name="name">Medicines</field>
+        <field name="res_model">hospital.medicine</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_medicine_search"/>
+    </record>
+
+    <!-- ============================ DISPENSING ========================= -->
+    <record id="view_hospital_dispensing_list" model="ir.ui.view">
+        <field name="name">hospital.medicine.dispensing.list</field>
+        <field name="model">hospital.medicine.dispensing</field>
+        <field name="arch" type="xml">
+            <list string="Dispensing" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="dispensing_date"/>
+                <field name="patient_id"/>
+                <field name="medicine_id"/>
+                <field name="quantity"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'dispensed'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hospital_dispensing_form" model="ir.ui.view">
+        <field name="name">hospital.medicine.dispensing.form</field>
+        <field name="model">hospital.medicine.dispensing</field>
+        <field name="arch" type="xml">
+            <form string="Dispensing">
+                <header>
+                    <button name="action_dispense" type="object" string="Dispense" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'"/>
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,dispensed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="prescription_id" readonly="state != 'draft'"/>
+                            <field name="medicine_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="quantity" readonly="state != 'draft'"/>
+                            <field name="stock_available"/>
+                            <field name="unit_price"/>
+                            <field name="amount"/>
+                            <field name="dispensing_date"/>
+                            <field name="dispensed_by"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hospital_dispensing_search" model="ir.ui.view">
+        <field name="name">hospital.medicine.dispensing.search</field>
+        <field name="model">hospital.medicine.dispensing</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="medicine_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Dispensed" name="dispensed" domain="[('state', '=', 'dispensed')]"/>
+                <group>
+                    <filter string="Medicine" name="group_medicine" context="{'group_by': 'medicine_id'}"/>
+                    <filter string="Day" name="group_day" context="{'group_by': 'dispensing_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hospital_dispensing" model="ir.actions.act_window">
+        <field name="name">Dispensing</field>
+        <field name="res_model">hospital.medicine.dispensing</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_dispensing_search"/>
+    </record>
+</odoo>

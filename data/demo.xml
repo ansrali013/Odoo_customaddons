@@ -1,0 +1,939 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="demo_dept_1" model="hospital.department">
+        <field name="name">General Medicine</field>
+        <field name="code">GEN</field>
+    </record>
+    <record id="demo_dept_2" model="hospital.department">
+        <field name="name">Cardiology</field>
+        <field name="code">CAR</field>
+    </record>
+    <record id="demo_dept_3" model="hospital.department">
+        <field name="name">Pediatrics</field>
+        <field name="code">PED</field>
+    </record>
+    <record id="demo_dept_4" model="hospital.department">
+        <field name="name">Orthopedics</field>
+        <field name="code">ORT</field>
+    </record>
+    <record id="demo_dept_5" model="hospital.department">
+        <field name="name">Emergency Medicine</field>
+        <field name="code">EMR</field>
+    </record>
+    <record id="demo_doctor_1" model="hospital.doctor">
+        <field name="name">Dr. Sara Malik</field>
+        <field name="department_id" ref="demo_dept_1"/>
+        <field name="specialization">Family Physician</field>
+        <field name="registration_number">MR-1001</field>
+        <field name="phone">+92 300 555 0101</field>
+        <field name="email">doctor1@hospital.demo</field>
+    </record>
+    <record id="demo_doctor_2" model="hospital.doctor">
+        <field name="name">Dr. Omar Siddiqui</field>
+        <field name="department_id" ref="demo_dept_2"/>
+        <field name="specialization">Cardiologist</field>
+        <field name="registration_number">MR-1002</field>
+        <field name="phone">+92 300 555 0102</field>
+        <field name="email">doctor2@hospital.demo</field>
+    </record>
+    <record id="demo_doctor_3" model="hospital.doctor">
+        <field name="name">Dr. Hina Farooq</field>
+        <field name="department_id" ref="demo_dept_3"/>
+        <field name="specialization">Pediatrician</field>
+        <field name="registration_number">MR-1003</field>
+        <field name="phone">+92 300 555 0103</field>
+        <field name="email">doctor3@hospital.demo</field>
+    </record>
+    <record id="demo_doctor_4" model="hospital.doctor">
+        <field name="name">Dr. Bilal Ahmed</field>
+        <field name="department_id" ref="demo_dept_4"/>
+        <field name="specialization">Orthopedic Surgeon</field>
+        <field name="registration_number">MR-1004</field>
+        <field name="phone">+92 300 555 0104</field>
+        <field name="email">doctor4@hospital.demo</field>
+    </record>
+    <record id="demo_nurse_1" model="hospital.nurse">
+        <field name="name">Nurse Ayesha Khan</field>
+        <field name="department_id" ref="demo_dept_1"/>
+        <field name="registration_number">NR-201</field>
+        <field name="phone">+92 300 555 0201</field>
+    </record>
+    <record id="demo_nurse_2" model="hospital.nurse">
+        <field name="name">Nurse Zainab Ali</field>
+        <field name="department_id" ref="demo_dept_1"/>
+        <field name="registration_number">NR-202</field>
+        <field name="phone">+92 300 555 0202</field>
+    </record>
+    <record id="demo_nurse_3" model="hospital.nurse">
+        <field name="name">Nurse Imran Raza</field>
+        <field name="department_id" ref="demo_dept_5"/>
+        <field name="registration_number">NR-203</field>
+        <field name="phone">+92 300 555 0203</field>
+    </record>
+    <record id="demo_user_doctor" model="res.users">
+        <field name="name">Dr. Sara Malik (login)</field>
+        <field name="login">doctor</field>
+        <field name="password">doctor</field>
+        <field name="email">doctor@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_doctor')])]"/>
+    </record>
+    <record id="demo_doctor_1" model="hospital.doctor" forcecreate="0">
+        <field name="user_id" ref="demo_user_doctor"/>
+    </record>
+    <record id="demo_user_nurse" model="res.users">
+        <field name="name">Nurse Ayesha Khan (login)</field>
+        <field name="login">nurse</field>
+        <field name="password">nurse</field>
+        <field name="email">nurse@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_nurse')])]"/>
+    </record>
+    <record id="demo_nurse_1" model="hospital.nurse" forcecreate="0">
+        <field name="user_id" ref="demo_user_nurse"/>
+    </record>
+    <record id="demo_user_reception" model="res.users">
+        <field name="name">Reception Desk</field>
+        <field name="login">reception</field>
+        <field name="password">reception</field>
+        <field name="email">reception@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_receptionist')])]"/>
+    </record>
+    <record id="demo_user_lab" model="res.users">
+        <field name="name">Lab Technician</field>
+        <field name="login">lab</field>
+        <field name="password">lab</field>
+        <field name="email">lab@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_lab')])]"/>
+    </record>
+    <record id="demo_user_pharmacist" model="res.users">
+        <field name="name">Pharmacist</field>
+        <field name="login">pharmacist</field>
+        <field name="password">pharmacist</field>
+        <field name="email">pharmacist@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_pharmacist')])]"/>
+    </record>
+    <record id="demo_user_billing" model="res.users">
+        <field name="name">Billing Officer</field>
+        <field name="login">billing</field>
+        <field name="password">billing</field>
+        <field name="email">billing@hospital.demo</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hospital_management.group_hospital_billing')])]"/>
+    </record>
+    <record id="demo_patient_1" model="hospital.patient">
+        <field name="name">Ahmed Raza</field>
+        <field name="gender">male</field>
+        <field name="blood_group">a+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=34, months=1)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0101</field>
+        <field name="email">patient1@mail.demo</field>
+        <field name="address">House 11, Garden Road</field>
+        <field name="emergency_contact">Family of Ahmed</field>
+        <field name="emergency_phone">+92 333 555 0201</field>
+    </record>
+    <record id="demo_patient_2" model="hospital.patient">
+        <field name="name">Fatima Noor</field>
+        <field name="gender">female</field>
+        <field name="blood_group">o+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=28, months=2)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0102</field>
+        <field name="email">patient2@mail.demo</field>
+        <field name="address">House 12, Garden Road</field>
+        <field name="emergency_contact">Family of Fatima</field>
+        <field name="emergency_phone">+92 333 555 0202</field>
+    </record>
+    <record id="demo_patient_3" model="hospital.patient">
+        <field name="name">Hassan Ali</field>
+        <field name="gender">male</field>
+        <field name="blood_group">b+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=61, months=3)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0103</field>
+        <field name="email">patient3@mail.demo</field>
+        <field name="address">House 13, Garden Road</field>
+        <field name="emergency_contact">Family of Hassan</field>
+        <field name="emergency_phone">+92 333 555 0203</field>
+    </record>
+    <record id="demo_patient_4" model="hospital.patient">
+        <field name="name">Maryam Shah</field>
+        <field name="gender">female</field>
+        <field name="blood_group">ab+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=45, months=4)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0104</field>
+        <field name="email">patient4@mail.demo</field>
+        <field name="address">House 14, Garden Road</field>
+        <field name="emergency_contact">Family of Maryam</field>
+        <field name="emergency_phone">+92 333 555 0204</field>
+    </record>
+    <record id="demo_patient_5" model="hospital.patient">
+        <field name="name">Usman Tariq</field>
+        <field name="gender">male</field>
+        <field name="blood_group">o-</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=19, months=5)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0105</field>
+        <field name="email">patient5@mail.demo</field>
+        <field name="address">House 15, Garden Road</field>
+        <field name="emergency_contact">Family of Usman</field>
+        <field name="emergency_phone">+92 333 555 0205</field>
+    </record>
+    <record id="demo_patient_6" model="hospital.patient">
+        <field name="name">Sana Iqbal</field>
+        <field name="gender">female</field>
+        <field name="blood_group">a-</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=52, months=6)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0106</field>
+        <field name="email">patient6@mail.demo</field>
+        <field name="address">House 16, Garden Road</field>
+        <field name="emergency_contact">Family of Sana</field>
+        <field name="emergency_phone">+92 333 555 0206</field>
+    </record>
+    <record id="demo_patient_7" model="hospital.patient">
+        <field name="name">Ali Hamza</field>
+        <field name="gender">male</field>
+        <field name="blood_group">b-</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=8, months=7)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0107</field>
+        <field name="email">patient7@mail.demo</field>
+        <field name="address">House 17, Garden Road</field>
+        <field name="emergency_contact">Family of Ali</field>
+        <field name="emergency_phone">+92 333 555 0207</field>
+    </record>
+    <record id="demo_patient_8" model="hospital.patient">
+        <field name="name">Zara Khan</field>
+        <field name="gender">female</field>
+        <field name="blood_group">o+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=37, months=8)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0108</field>
+        <field name="email">patient8@mail.demo</field>
+        <field name="address">House 18, Garden Road</field>
+        <field name="emergency_contact">Family of Zara</field>
+        <field name="emergency_phone">+92 333 555 0208</field>
+    </record>
+    <record id="demo_patient_9" model="hospital.patient">
+        <field name="name">Bilal Qureshi</field>
+        <field name="gender">male</field>
+        <field name="blood_group">a+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=70, months=9)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0109</field>
+        <field name="email">patient9@mail.demo</field>
+        <field name="address">House 19, Garden Road</field>
+        <field name="emergency_contact">Family of Bilal</field>
+        <field name="emergency_phone">+92 333 555 0209</field>
+    </record>
+    <record id="demo_patient_10" model="hospital.patient">
+        <field name="name">Nida Aslam</field>
+        <field name="gender">female</field>
+        <field name="blood_group">b+</field>
+        <field name="date_of_birth" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(years=25, months=10)).strftime('%Y-%m-%d')"/>
+        <field name="phone">+92 321 555 0110</field>
+        <field name="email">patient10@mail.demo</field>
+        <field name="address">House 20, Garden Road</field>
+        <field name="emergency_contact">Family of Nida</field>
+        <field name="emergency_phone">+92 333 555 0210</field>
+    </record>
+    <record id="demo_hist_1" model="hospital.medical.history">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="history_type">allergy</field>
+        <field name="description">Penicillin allergy (rash)</field>
+    </record>
+    <record id="demo_hist_2" model="hospital.medical.history">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="history_type">condition</field>
+        <field name="description">Hypertension, on medication since 2019</field>
+    </record>
+    <record id="demo_hist_3" model="hospital.medical.history">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="history_type">surgery</field>
+        <field name="description">Knee arthroscopy</field>
+    </record>
+    <record id="demo_ward_gen" model="hospital.ward">
+        <field name="name">General Ward</field>
+        <field name="ward_type">general</field>
+        <field name="bed_capacity">6</field>
+    </record>
+    <record id="demo_ward_icu" model="hospital.ward">
+        <field name="name">ICU</field>
+        <field name="ward_type">icu</field>
+        <field name="bed_capacity">4</field>
+    </record>
+    <record id="demo_ward_pvt" model="hospital.ward">
+        <field name="name">Private Wing</field>
+        <field name="ward_type">private</field>
+        <field name="bed_capacity">4</field>
+    </record>
+    <record id="demo_room_gen1" model="hospital.room">
+        <field name="name">G-1</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_type">general</field>
+    </record>
+    <record id="demo_room_icu1" model="hospital.room">
+        <field name="name">ICU-1</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="room_type">icu</field>
+    </record>
+    <record id="demo_room_pvt1" model="hospital.room">
+        <field name="name">P-1</field>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="room_type">private</field>
+    </record>
+    <record id="demo_bed_gen_1" model="hospital.bed">
+        <field name="name">GW-01</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+    </record>
+    <record id="demo_bed_gen_2" model="hospital.bed">
+        <field name="name">GW-02</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+    </record>
+    <record id="demo_bed_gen_3" model="hospital.bed">
+        <field name="name">GW-03</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+    </record>
+    <record id="demo_bed_gen_4" model="hospital.bed">
+        <field name="name">GW-04</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+    </record>
+    <record id="demo_bed_gen_5" model="hospital.bed">
+        <field name="name">GW-05</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+    </record>
+    <record id="demo_bed_gen_6" model="hospital.bed">
+        <field name="name">GW-06</field>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="room_id" ref="demo_room_gen1"/>
+        <field name="bed_type">standard</field>
+        <field name="state">maintenance</field>
+    </record>
+    <record id="demo_bed_icu_1" model="hospital.bed">
+        <field name="name">ICU-01</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="room_id" ref="demo_room_icu1"/>
+        <field name="bed_type">icu</field>
+    </record>
+    <record id="demo_bed_icu_2" model="hospital.bed">
+        <field name="name">ICU-02</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="room_id" ref="demo_room_icu1"/>
+        <field name="bed_type">icu</field>
+    </record>
+    <record id="demo_bed_icu_3" model="hospital.bed">
+        <field name="name">ICU-03</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="room_id" ref="demo_room_icu1"/>
+        <field name="bed_type">icu</field>
+    </record>
+    <record id="demo_bed_icu_4" model="hospital.bed">
+        <field name="name">ICU-04</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="room_id" ref="demo_room_icu1"/>
+        <field name="bed_type">icu</field>
+    </record>
+    <record id="demo_bed_pvt_1" model="hospital.bed">
+        <field name="name">PW-01</field>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="room_id" ref="demo_room_pvt1"/>
+        <field name="bed_type">electric</field>
+    </record>
+    <record id="demo_bed_pvt_2" model="hospital.bed">
+        <field name="name">PW-02</field>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="room_id" ref="demo_room_pvt1"/>
+        <field name="bed_type">electric</field>
+    </record>
+    <record id="demo_bed_pvt_3" model="hospital.bed">
+        <field name="name">PW-03</field>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="room_id" ref="demo_room_pvt1"/>
+        <field name="bed_type">electric</field>
+    </record>
+    <record id="demo_bed_pvt_4" model="hospital.bed">
+        <field name="name">PW-04</field>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="room_id" ref="demo_room_pvt1"/>
+        <field name="bed_type">electric</field>
+    </record>
+    <record id="demo_adm_1" model="hospital.admission">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="bed_id" ref="demo_bed_gen_1"/>
+        <field name="reason">Chest pain, observation</field>
+        <field name="state">admitted</field>
+        <field name="admission_date" eval="(DateTime.now() - relativedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_adm_2" model="hospital.admission">
+        <field name="patient_id" ref="demo_patient_9"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="bed_id" ref="demo_bed_icu_1"/>
+        <field name="reason">Post-operative monitoring</field>
+        <field name="state">admitted</field>
+        <field name="admission_date" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_adm_3" model="hospital.admission">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="ward_id" ref="demo_ward_pvt"/>
+        <field name="bed_id" ref="demo_bed_pvt_1"/>
+        <field name="reason">Fracture management</field>
+        <field name="state">admitted</field>
+        <field name="admission_date" eval="(DateTime.now() - relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_adm_4" model="hospital.admission">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="ward_id" ref="demo_ward_gen"/>
+        <field name="bed_id" ref="demo_bed_gen_2"/>
+        <field name="reason">Viral fever</field>
+        <field name="state">discharged</field>
+        <field name="admission_date" eval="(DateTime.now() - relativedelta(days=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="discharge_date" eval="(DateTime.now() - relativedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_appt_today_1" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="demo_appt_today_2" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">done</field>
+    </record>
+    <record id="demo_appt_today_3" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">in_progress</field>
+    </record>
+    <record id="demo_appt_today_4" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="demo_appt_today_5" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">draft</field>
+    </record>
+    <record id="demo_appt_today_6" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="demo_appt_today_7" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_7"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(hours=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="reason">Routine consultation</field>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="demo_appt_past_1" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=6) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_2" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=6) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_3" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=6) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_4" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=5) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_5" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=5) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_6" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_7"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=5) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_7" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_8"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=5) + relativedelta(hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_8" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_9"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=5) + relativedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_9" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_10"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=4) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_10" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=4) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_11" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=4) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_12" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=4) + relativedelta(hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_13" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_14" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_15" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_16" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_7"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_17" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_8"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_18" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_9"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=3) + relativedelta(hours=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_19" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_10"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=2) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_20" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=2) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_21" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1) + relativedelta(hours=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_22" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1) + relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_23" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1) + relativedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_past_24" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_4"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1) + relativedelta(hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="reason">Follow-up</field>
+    </record>
+    <record id="demo_appt_future_0" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=1, hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">confirmed</field>
+        <field name="reason">Scheduled check-up</field>
+    </record>
+    <record id="demo_appt_future_1" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=2, hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">confirmed</field>
+        <field name="reason">Scheduled check-up</field>
+    </record>
+    <record id="demo_appt_future_2" model="hospital.appointment">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="doctor_id" ref="demo_doctor_3"/>
+        <field name="appointment_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=3, hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">confirmed</field>
+        <field name="reason">Scheduled check-up</field>
+    </record>
+    <record id="demo_er_1" model="hospital.emergency">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="priority">critical</field>
+        <field name="state">in_treatment</field>
+        <field name="symptoms">Severe chest pain and shortness of breath</field>
+        <field name="arrival_date" eval="(DateTime.now() - relativedelta(minutes=25)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_er_2" model="hospital.emergency">
+        <field name="patient_name">Walk-in: Kamran Butt</field>
+        <field name="priority">high</field>
+        <field name="state">waiting</field>
+        <field name="symptoms">Deep cut on forearm, heavy bleeding</field>
+        <field name="arrival_date" eval="(DateTime.now() - relativedelta(minutes=12)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_er_3" model="hospital.emergency">
+        <field name="patient_id" ref="demo_patient_7"/>
+        <field name="priority">low</field>
+        <field name="state">waiting</field>
+        <field name="symptoms">Mild fever and sore throat</field>
+        <field name="arrival_date" eval="(DateTime.now() - relativedelta(minutes=40)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_er_4" model="hospital.emergency">
+        <field name="patient_id" ref="demo_patient_8"/>
+        <field name="priority">medium</field>
+        <field name="state">waiting</field>
+        <field name="symptoms">Sprained ankle after a fall</field>
+        <field name="arrival_date" eval="(DateTime.now() - relativedelta(minutes=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_med_1" model="hospital.medicine">
+        <field name="name">Paracetamol 500mg</field>
+        <field name="medicine_type">tablet</field>
+        <field name="unit_price">4.5</field>
+        <field name="stock_qty">240</field>
+        <field name="reorder_level">50</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_2" model="hospital.medicine">
+        <field name="name">Amoxicillin 500mg</field>
+        <field name="medicine_type">capsule</field>
+        <field name="unit_price">12</field>
+        <field name="stock_qty">18</field>
+        <field name="reorder_level">40</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_3" model="hospital.medicine">
+        <field name="name">Cetirizine 10mg</field>
+        <field name="medicine_type">tablet</field>
+        <field name="unit_price">6</field>
+        <field name="stock_qty">120</field>
+        <field name="reorder_level">30</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_4" model="hospital.medicine">
+        <field name="name">Ibuprofen 400mg</field>
+        <field name="medicine_type">tablet</field>
+        <field name="unit_price">8</field>
+        <field name="stock_qty">0</field>
+        <field name="reorder_level">30</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_5" model="hospital.medicine">
+        <field name="name">Salbutamol Inhaler</field>
+        <field name="medicine_type">other</field>
+        <field name="unit_price">350</field>
+        <field name="stock_qty">12</field>
+        <field name="reorder_level">10</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_6" model="hospital.medicine">
+        <field name="name">Normal Saline 500ml</field>
+        <field name="medicine_type">injection</field>
+        <field name="unit_price">180</field>
+        <field name="stock_qty">60</field>
+        <field name="reorder_level">20</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_med_7" model="hospital.medicine">
+        <field name="name">ORS Sachet</field>
+        <field name="medicine_type">other</field>
+        <field name="unit_price">25</field>
+        <field name="stock_qty">9</field>
+        <field name="reorder_level">25</field>
+        <field name="manufacturer">MediCare Pharma</field>
+    </record>
+    <record id="demo_rx_1" model="hospital.prescription">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="diagnosis">Seasonal flu</field>
+        <field name="state">confirmed</field>
+        <field name="prescription_date" eval="DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_rxl_1" model="hospital.prescription.line">
+        <field name="prescription_id" ref="demo_rx_1"/>
+        <field name="medicine_id" ref="demo_med_1"/>
+        <field name="quantity">10</field>
+        <field name="dosage">500 mg</field>
+        <field name="frequency">Every 8 hours</field>
+        <field name="duration">5 days</field>
+    </record>
+    <record id="demo_rxl_2" model="hospital.prescription.line">
+        <field name="prescription_id" ref="demo_rx_1"/>
+        <field name="medicine_id" ref="demo_med_3"/>
+        <field name="quantity">5</field>
+        <field name="dosage">10 mg</field>
+        <field name="frequency">Once at night</field>
+        <field name="duration">5 days</field>
+    </record>
+    <record id="demo_rx_2" model="hospital.prescription">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="diagnosis">Hypertension</field>
+        <field name="state">draft</field>
+        <field name="prescription_date" eval="DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_rxl_3" model="hospital.prescription.line">
+        <field name="prescription_id" ref="demo_rx_2"/>
+        <field name="medicine_id" ref="demo_med_6"/>
+        <field name="quantity">2</field>
+        <field name="dosage">1 bag</field>
+        <field name="frequency">Daily</field>
+        <field name="duration">2 days</field>
+    </record>
+    <record id="demo_lab_1" model="hospital.lab.test">
+        <field name="test_name">Complete Blood Count</field>
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="state">requested</field>
+        <field name="priority">urgent</field>
+    </record>
+    <record id="demo_lab_2" model="hospital.lab.test">
+        <field name="test_name">Lipid Profile</field>
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="doctor_id" ref="demo_doctor_2"/>
+        <field name="state">in_progress</field>
+        <field name="priority">normal</field>
+    </record>
+    <record id="demo_lab_3" model="hospital.lab.test">
+        <field name="test_name">Chest X-Ray</field>
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="state">requested</field>
+        <field name="priority">urgent</field>
+    </record>
+    <record id="demo_lab_4" model="hospital.lab.test">
+        <field name="test_name">Blood Sugar (Fasting)</field>
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="state">requested</field>
+        <field name="priority">normal</field>
+    </record>
+    <record id="demo_lab_5" model="hospital.lab.test">
+        <field name="test_name">Urine Routine</field>
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="doctor_id" ref="demo_doctor_1"/>
+        <field name="state">completed</field>
+        <field name="priority">normal</field>
+        <field name="result">No abnormality detected.</field>
+    </record>
+    <record id="demo_na_1" model="hospital.nurse.assignment">
+        <field name="nurse_id" ref="demo_nurse_1"/>
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="admission_id" ref="demo_adm_1"/>
+        <field name="state">in_progress</field>
+        <field name="notes">Hourly observation</field>
+    </record>
+    <record id="demo_na_2" model="hospital.nurse.assignment">
+        <field name="nurse_id" ref="demo_nurse_2"/>
+        <field name="patient_id" ref="demo_patient_9"/>
+        <field name="admission_id" ref="demo_adm_2"/>
+        <field name="state">assigned</field>
+    </record>
+    <record id="demo_vit_1" model="hospital.vital.signs">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="recorded_by" ref="demo_nurse_1"/>
+        <field name="temperature">36.8</field>
+        <field name="systolic_bp">132</field>
+        <field name="diastolic_bp">84</field>
+        <field name="pulse">78</field>
+        <field name="respiratory_rate">16</field>
+        <field name="oxygen_saturation">97</field>
+    </record>
+    <record id="demo_vit_2" model="hospital.vital.signs">
+        <field name="patient_id" ref="demo_patient_9"/>
+        <field name="recorded_by" ref="demo_nurse_2"/>
+        <field name="temperature">38.9</field>
+        <field name="systolic_bp">150</field>
+        <field name="diastolic_bp">95</field>
+        <field name="pulse">118</field>
+        <field name="respiratory_rate">24</field>
+        <field name="oxygen_saturation">91</field>
+    </record>
+    <record id="demo_bill_1" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_1"/>
+        <field name="state">paid</field>
+        <field name="payment_method">cash</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=150)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=150)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_1_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_1"/>
+        <field name="description">Consultation</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">2000</field>
+    </record>
+    <record id="demo_bill_2" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_2"/>
+        <field name="state">paid</field>
+        <field name="payment_method">card</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=120)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=120)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_2_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_2"/>
+        <field name="description">Consultation</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">2500</field>
+    </record>
+    <record id="demo_bill_2_l2" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_2"/>
+        <field name="description">Lab tests</field>
+        <field name="quantity">2</field>
+        <field name="unit_price">1800</field>
+    </record>
+    <record id="demo_bill_3" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="state">paid</field>
+        <field name="payment_method">bank</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=95)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=95)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_3_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_3"/>
+        <field name="description">Room charges (3 nights)</field>
+        <field name="quantity">3</field>
+        <field name="unit_price">6000</field>
+    </record>
+    <record id="demo_bill_4" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_4"/>
+        <field name="state">paid</field>
+        <field name="payment_method">cash</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=60)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=60)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_4_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_4"/>
+        <field name="description">Consultation</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">2000</field>
+    </record>
+    <record id="demo_bill_4_l2" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_4"/>
+        <field name="description">Medicines</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">1450</field>
+    </record>
+    <record id="demo_bill_5" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_5"/>
+        <field name="state">paid</field>
+        <field name="payment_method">insurance</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=32)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=32)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_5_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_5"/>
+        <field name="description">Surgery package</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">48000</field>
+    </record>
+    <record id="demo_bill_6" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_6"/>
+        <field name="state">paid</field>
+        <field name="payment_method">card</field>
+        <field name="bill_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=9)).strftime('%Y-%m-%d')"/>
+        <field name="paid_date" eval="(DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=9)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_6_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_6"/>
+        <field name="description">Emergency care</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">7500</field>
+    </record>
+    <record id="demo_bill_due" model="hospital.bill">
+        <field name="patient_id" ref="demo_patient_3"/>
+        <field name="admission_id" ref="demo_adm_1"/>
+        <field name="state">confirmed</field>
+        <field name="bill_date" eval="DateTime.now().replace(hour=0, minute=0, second=0, microsecond=0).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_bill_due_l1" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_due"/>
+        <field name="description">Room charges</field>
+        <field name="quantity">2</field>
+        <field name="unit_price">6000</field>
+    </record>
+    <record id="demo_bill_due_l2" model="hospital.bill.line">
+        <field name="bill_id" ref="demo_bill_due"/>
+        <field name="description">Cardiology consultation</field>
+        <field name="quantity">1</field>
+        <field name="unit_price">3500</field>
+    </record>
+</odoo>

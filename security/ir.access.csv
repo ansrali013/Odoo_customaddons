@@ -1,0 +1,78 @@
+id,name,model_id,group_id/id,operation,domain
+access_hospital_department_user,hospital.department user r,hospital.department,hospital_management.group_hospital_user,r,
+access_hospital_doctor_user,hospital.doctor user r,hospital.doctor,hospital_management.group_hospital_user,r,
+access_hospital_nurse_user,hospital.nurse user r,hospital.nurse,hospital_management.group_hospital_user,r,
+access_hospital_ward_user,hospital.ward user r,hospital.ward,hospital_management.group_hospital_user,r,
+access_hospital_room_user,hospital.room user r,hospital.room,hospital_management.group_hospital_user,r,
+access_hospital_bed_user,hospital.bed user r,hospital.bed,hospital_management.group_hospital_user,r,
+access_hospital_medicine_user,hospital.medicine user r,hospital.medicine,hospital_management.group_hospital_user,r,
+access_hospital_department_mgr,hospital.department mgr crud,hospital.department,hospital_management.group_hospital_manager,crud,
+access_hospital_doctor_mgr,hospital.doctor mgr crud,hospital.doctor,hospital_management.group_hospital_manager,crud,
+access_hospital_nurse_mgr,hospital.nurse mgr crud,hospital.nurse,hospital_management.group_hospital_manager,crud,
+access_hospital_patient_mgr,hospital.patient mgr crud,hospital.patient,hospital_management.group_hospital_manager,crud,
+access_hospital_appointment_mgr,hospital.appointment mgr crud,hospital.appointment,hospital_management.group_hospital_manager,crud,
+access_hospital_ward_mgr,hospital.ward mgr crud,hospital.ward,hospital_management.group_hospital_manager,crud,
+access_hospital_room_mgr,hospital.room mgr crud,hospital.room,hospital_management.group_hospital_manager,crud,
+access_hospital_bed_mgr,hospital.bed mgr crud,hospital.bed,hospital_management.group_hospital_manager,crud,
+access_hospital_admission_mgr,hospital.admission mgr crud,hospital.admission,hospital_management.group_hospital_manager,crud,
+access_hospital_medicine_mgr,hospital.medicine mgr crud,hospital.medicine,hospital_management.group_hospital_manager,crud,
+access_hospital_prescription_mgr,hospital.prescription mgr crud,hospital.prescription,hospital_management.group_hospital_manager,crud,
+access_hospital_prescription_line_mgr,hospital.prescription.line mgr crud,hospital.prescription.line,hospital_management.group_hospital_manager,crud,
+access_hospital_medicine_dispensing_mgr,hospital.medicine.dispensing mgr crud,hospital.medicine.dispensing,hospital_management.group_hospital_manager,crud,
+access_hospital_lab_test_mgr,hospital.lab.test mgr crud,hospital.lab.test,hospital_management.group_hospital_manager,crud,
+access_hospital_bill_mgr,hospital.bill mgr crud,hospital.bill,hospital_management.group_hospital_manager,crud,
+access_hospital_bill_line_mgr,hospital.bill.line mgr crud,hospital.bill.line,hospital_management.group_hospital_manager,crud,
+access_hospital_nurse_assignment_mgr,hospital.nurse.assignment mgr crud,hospital.nurse.assignment,hospital_management.group_hospital_manager,crud,
+access_hospital_emergency_mgr,hospital.emergency mgr crud,hospital.emergency,hospital_management.group_hospital_manager,crud,
+access_hospital_medical_history_mgr,hospital.medical.history mgr crud,hospital.medical.history,hospital_management.group_hospital_manager,crud,
+access_hospital_vital_signs_mgr,hospital.vital.signs mgr crud,hospital.vital.signs,hospital_management.group_hospital_manager,crud,
+access_hospital_medicine_stock_wizard_mgr,hospital.medicine.stock.wizard mgr crud,hospital.medicine.stock.wizard,hospital_management.group_hospital_manager,crud,
+access_hospital_patient_recep,hospital.patient recep cru,hospital.patient,hospital_management.group_hospital_receptionist,cru,
+access_hospital_appointment_recep,hospital.appointment recep cru,hospital.appointment,hospital_management.group_hospital_receptionist,cru,
+access_hospital_admission_recep,hospital.admission recep cru,hospital.admission,hospital_management.group_hospital_receptionist,cru,
+access_hospital_emergency_recep,hospital.emergency recep cru,hospital.emergency,hospital_management.group_hospital_receptionist,cru,
+access_hospital_bill_recep,hospital.bill recep r,hospital.bill,hospital_management.group_hospital_receptionist,r,
+access_hospital_bill_line_recep,hospital.bill.line recep r,hospital.bill.line,hospital_management.group_hospital_receptionist,r,
+access_hospital_patient_doctor_create,hospital.patient doctor create,hospital.patient,hospital_management.group_hospital_doctor,c,
+access_hospital_patient_doctor_own,hospital.patient doctor own,hospital.patient,hospital_management.group_hospital_doctor,ru,"[('doctor_user_ids', 'in', [user.id])]"
+access_hospital_appointment_doctor,hospital.appointment doctor cru,hospital.appointment,hospital_management.group_hospital_doctor,cru,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_admission_doctor_patient,hospital.admission doctor patient,hospital.admission,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_admission_doctor_own,hospital.admission doctor own,hospital.admission,hospital_management.group_hospital_doctor,cu,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_prescription_doctor_patient,hospital.prescription doctor patient,hospital.prescription,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_prescription_doctor_own,hospital.prescription doctor own,hospital.prescription,hospital_management.group_hospital_doctor,cu,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_prescription_line_doctor_read,hospital.prescription.line doctor read,hospital.prescription.line,hospital_management.group_hospital_doctor,r,"[('prescription_id', 'access', 'read')]"
+access_hospital_prescription_line_doctor_own,hospital.prescription.line doctor own,hospital.prescription.line,hospital_management.group_hospital_doctor,cud,"[('prescription_id.doctor_id.user_id', '=', user.id)]"
+access_hospital_lab_test_doctor_patient,hospital.lab.test doctor patient,hospital.lab.test,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_lab_test_doctor_own,hospital.lab.test doctor own,hospital.lab.test,hospital_management.group_hospital_doctor,cu,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_medical_history_doctor_patient,hospital.medical.history doctor patient,hospital.medical.history,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_medical_history_doctor_own,hospital.medical.history doctor own,hospital.medical.history,hospital_management.group_hospital_doctor,cu,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_vital_signs_doctor,hospital.vital.signs doctor r,hospital.vital.signs,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_nurse_assignment_doctor,hospital.nurse.assignment doctor r,hospital.nurse.assignment,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_medicine_dispensing_doctor,hospital.medicine.dispensing doctor r,hospital.medicine.dispensing,hospital_management.group_hospital_doctor,r,"[('patient_id', 'access', 'read')]"
+access_hospital_emergency_doctor_create,hospital.emergency doctor create,hospital.emergency,hospital_management.group_hospital_doctor,c,
+access_hospital_emergency_doctor_own,hospital.emergency doctor own,hospital.emergency,hospital_management.group_hospital_doctor,ru,"['|', ('doctor_id', '=', False), ('doctor_id.user_id', '=', user.id)]"
+access_hospital_patient_nurse,hospital.patient nurse r,hospital.patient,hospital_management.group_hospital_nurse,r,"['|', ('nurse_user_ids', 'in', [user.id]), ('is_admitted', '=', True)]"
+access_hospital_admission_nurse,hospital.admission nurse r,hospital.admission,hospital_management.group_hospital_nurse,r,"['|', ('state', '=', 'admitted'), ('patient_id.nurse_user_ids', 'in', [user.id])]"
+access_hospital_nurse_assignment_nurse,hospital.nurse.assignment nurse cru,hospital.nurse.assignment,hospital_management.group_hospital_nurse,cru,"[('nurse_id.user_id', '=', user.id)]"
+access_hospital_vital_signs_nurse_patient,hospital.vital.signs nurse patient,hospital.vital.signs,hospital_management.group_hospital_nurse,r,"[('patient_id', 'access', 'read')]"
+access_hospital_vital_signs_nurse_own,hospital.vital.signs nurse own,hospital.vital.signs,hospital_management.group_hospital_nurse,cu,"['|', ('recorded_by', '=', False), ('recorded_by.user_id', '=', user.id)]"
+access_hospital_lab_test_nurse,hospital.lab.test nurse r,hospital.lab.test,hospital_management.group_hospital_nurse,r,"[('patient_id', 'access', 'read')]"
+access_hospital_medical_history_nurse,hospital.medical.history nurse r,hospital.medical.history,hospital_management.group_hospital_nurse,r,"[('patient_id', 'access', 'read')]"
+access_hospital_prescription_nurse,hospital.prescription nurse r,hospital.prescription,hospital_management.group_hospital_nurse,r,"[('patient_id', 'access', 'read')]"
+access_hospital_medicine_dispensing_nurse,hospital.medicine.dispensing nurse r,hospital.medicine.dispensing,hospital_management.group_hospital_nurse,r,"[('patient_id', 'access', 'read')]"
+access_hospital_prescription_line_nurse,hospital.prescription.line nurse r,hospital.prescription.line,hospital_management.group_hospital_nurse,r,"[('prescription_id', 'access', 'read')]"
+access_hospital_emergency_nurse,hospital.emergency nurse cru,hospital.emergency,hospital_management.group_hospital_nurse,cru,
+access_hospital_lab_test_lab,hospital.lab.test lab cru,hospital.lab.test,hospital_management.group_hospital_lab,cru,
+access_hospital_patient_lab,hospital.patient lab r,hospital.patient,hospital_management.group_hospital_lab,r,
+access_hospital_medicine_pharm,hospital.medicine pharm cu,hospital.medicine,hospital_management.group_hospital_pharmacist,cu,
+access_hospital_medicine_stock_wizard_pharm,hospital.medicine.stock.wizard pharm crud,hospital.medicine.stock.wizard,hospital_management.group_hospital_pharmacist,crud,
+access_hospital_medicine_dispensing_pharm,hospital.medicine.dispensing pharm cru,hospital.medicine.dispensing,hospital_management.group_hospital_pharmacist,cru,
+access_hospital_patient_pharm,hospital.patient pharm r,hospital.patient,hospital_management.group_hospital_pharmacist,r,
+access_hospital_prescription_pharm,hospital.prescription pharm r,hospital.prescription,hospital_management.group_hospital_pharmacist,r,"[('state', '=', 'confirmed')]"
+access_hospital_prescription_line_pharm,hospital.prescription.line pharm r,hospital.prescription.line,hospital_management.group_hospital_pharmacist,r,"[('prescription_id.state', '=', 'confirmed')]"
+access_hospital_bill_bill,hospital.bill bill cru,hospital.bill,hospital_management.group_hospital_billing,cru,
+access_hospital_bill_line_bill,hospital.bill.line bill crud,hospital.bill.line,hospital_management.group_hospital_billing,crud,
+access_hospital_patient_bill,hospital.patient bill r,hospital.patient,hospital_management.group_hospital_billing,r,
+access_hospital_admission_bill,hospital.admission bill r,hospital.admission,hospital_management.group_hospital_billing,r,
+access_hospital_appointment_bill,hospital.appointment bill r,hospital.appointment,hospital_management.group_hospital_billing,r,
+access_hospital_medicine_dispensing_bill,hospital.medicine.dispensing bill r,hospital.medicine.dispensing,hospital_management.group_hospital_billing,r,

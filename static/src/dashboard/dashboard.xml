@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="hospital_management.Dashboard">
+        <div class="o_hospital_dashboard">
+            <t t-if="this.state.error">
+                <div class="hd-state">
+                    <i class="fa fa-exclamation-triangle fa-2x"/>
+                    <p>The dashboard could not be loaded.</p>
+                    <button class="hd-btn hd-btn-solid" t-on-click="() => this.load()">Try again</button>
+                </div>
+            </t>
+            <t t-elif="!this.state.data">
+                <div class="hd-state">
+                    <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                    <p>Loading your hospital overview…</p>
+                </div>
+            </t>
+            <t t-else="">
+                <!-- ============================== HEADER ============================== -->
+                <header class="hd-hero">
+                    <img class="hd-logo" src="/hospital_management/static/src/img/logo.png" alt="Hospital logo"/>
+                    <div class="hd-hero-text">
+                        <h1 class="hd-greeting"><t t-out="this.greeting"/>, <t t-out="this.state.data.user"/></h1>
+                        <p class="hd-subtitle"><t t-out="this.state.data.company"/> · <t t-out="this.todayLabel"/></p>
+                    </div>
+                    <div class="hd-quick">
+                        <button t-foreach="this.state.data.quick" t-as="q" t-key="q.model"
+                                class="hd-btn" t-att-class="{'hd-btn-solid': q_index === 0}" t-att-title="q.label"
+                                t-on-click="() => this.createRecord(q.model)">
+                            <i t-att-class="'fa ' + q.icon"/>
+                            <span><t t-out="q.label"/></span>
+                        </button>
+                        <button class="hd-icon-btn" title="Refresh" t-on-click="() => this.load()">
+                            <i class="fa fa-refresh" t-att-class="{'fa-spin': this.state.loading}"/>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ============================ LEAD KPIs ============================= -->
+                <section class="hd-leads" t-if="this.leadKpis.length">
+                    <button t-foreach="this.leadKpis" t-as="kpi" t-key="kpi.key"
+                            class="hd-lead" t-att-class="{'hd-lead-alert': kpi.tone === 'alert' and kpi.value}"
+                            t-on-click="() => this.openKpi(kpi)">
+                        <span class="hd-lead-icon"><i t-att-class="'fa ' + kpi.icon"/></span>
+                        <span class="hd-lead-value"><t t-out="kpi.value"/></span>
+                        <span class="hd-lead-label"><t t-out="kpi.label"/></span>
+                    </button>
+                </section>
+
+                <!-- ============================ SMALL KPIs ============================ -->
+                <section class="hd-kpis" t-if="this.plainKpis.length">
+                    <button t-foreach="this.plainKpis" t-as="kpi" t-key="kpi.key"
+                            class="hd-kpi" t-on-click="() => this.openKpi(kpi)">
+                        <i t-att-class="'fa ' + kpi.icon"/>
+                        <span class="hd-kpi-value"><t t-out="kpi.value"/></span>
+                        <span class="hd-kpi-label"><t t-out="kpi.label"/></span>
+                    </button>
+                </section>
+
+                <!-- ============================== CHARTS ============================== -->
+                <section class="hd-grid hd-charts">
+                    <article t-if="this.state.data.week.length" class="hd-card">
+                        <h2>Appointments, last 7 days</h2>
+                        <div class="hd-bars">
+                            <div t-foreach="this.state.data.week" t-as="day" t-key="day.date" class="hd-bar-col">
+                                <span class="hd-bar-value"><t t-out="day.count"/></span>
+                                <div class="hd-bar-track">
+                                    <div class="hd-bar" t-att-class="{'is-today': day.is_today}"
+                                         t-att-style="this.barStyle(day.count, this.weekMax)"/>
+                                </div>
+                                <span class="hd-bar-label" t-att-class="{'is-today': day.is_today}"><t t-out="day.label"/></span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article t-if="this.state.data.beds" class="hd-card hd-card-beds">
+                        <h2>Bed occupancy</h2>
+                        <div class="hd-ring-wrap">
+                            <svg class="hd-ring" viewBox="0 0 140 140" role="img"
+                                 t-att-aria-label="'Bed occupancy ' + this.state.data.beds.rate + ' percent'">
+                                <circle cx="70" cy="70" r="62" class="hd-ring-disc"/>
+                                <circle cx="70" cy="70" t-att-r="this.ringRadius" class="hd-ring-track"/>
+                                <circle cx="70" cy="70" t-att-r="this.ringRadius" class="hd-ring-arc"
+                                        t-att-stroke-dasharray="this.ringArray" transform="rotate(-90 70 70)"/>
+                            </svg>
+                            <div class="hd-ring-text">
+                                <strong><t t-out="this.state.data.beds.rate"/>%</strong>
+                                <span>occupied</span>
+                            </div>
+                        </div>
+                        <ul class="hd-legend">
+                            <li><b><t t-out="this.state.data.beds.occupied"/></b> occupied</li>
+                            <li><b><t t-out="this.state.data.beds.available"/></b> available</li>
+                            <li t-if="this.state.data.beds.maintenance"><b><t t-out="this.state.data.beds.maintenance"/></b> in maintenance</li>
+                        </ul>
+                    </article>
+
+                    <article t-if="this.state.data.priority.length" class="hd-card">
+                        <h2>Emergency queue by priority</h2>
+                        <div class="hd-hbars">
+                            <div t-foreach="this.state.data.priority" t-as="p" t-key="p.key" class="hd-hbar-row">
+                                <span class="hd-hbar-label"><t t-out="p.label"/></span>
+                                <div class="hd-hbar-track">
+                                    <div class="hd-hbar" t-att-class="'prio-' + p.key"
+                                         t-att-style="this.widthStyle(p.count, this.priorityMax)"/>
+                                </div>
+                                <span class="hd-hbar-count"><t t-out="p.count"/></span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article t-if="this.state.data.revenue.length" class="hd-card">
+                        <h2>Revenue collected</h2>
+                        <p class="hd-big-note">
+                            <t t-out="this.money(this.state.data.revenue_month)"/>
+                            <small>this month</small>
+                        </p>
+                        <div class="hd-bars hd-bars-short">
+                            <div t-foreach="this.state.data.revenue" t-as="m" t-key="m.label + m_index" class="hd-bar-col">
+                                <div class="hd-bar-track">
+                                    <div class="hd-bar" t-att-class="{'is-today': m.is_current}"
+                                         t-att-style="this.barStyle(m.amount, this.revenueMax)"
+                                         t-att-title="this.money(m.amount)"/>
+                                </div>
+                                <span class="hd-bar-label" t-att-class="{'is-today': m.is_current}"><t t-out="m.label"/></span>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ============================== LISTS =============================== -->
+                <section class="hd-grid hd-lists">
+                    <article t-if="this.state.data.lists.appointments" class="hd-card">
+                        <h2>Today's appointments</h2>
+                        <ul class="hd-list">
+                            <li t-foreach="this.state.data.lists.appointments" t-as="row" t-key="row.id">
+                                <button class="hd-row" t-on-click="() => this.openRecord(row.model, row.id)">
+                                    <span class="hd-row-time"><t t-out="row.time"/></span>
+                                    <span class="hd-row-main">
+                                        <b><t t-out="row.title"/></b>
+                                        <small><t t-out="row.sub"/></small>
+                                    </span>
+                                    <span class="hd-pill" t-att-class="'st-' + row.state"><t t-out="row.state_label"/></span>
+                                </button>
+                            </li>
+                            <li t-if="!this.state.data.lists.appointments.length" class="hd-empty">No appointments scheduled for today.</li>
+                        </ul>
+                    </article>
+
+                    <article t-if="this.state.data.lists.emergency" class="hd-card">
+                        <h2>Emergency queue</h2>
+                        <ul class="hd-list">
+                            <li t-foreach="this.state.data.lists.emergency" t-as="row" t-key="row.id">
+                                <button class="hd-row" t-on-click="() => this.openRecord(row.model, row.id)">
+                                    <span class="hd-row-time"><t t-out="row.time"/></span>
+                                    <span class="hd-row-main">
+                                        <b><t t-out="row.title"/></b>
+                                        <small><t t-out="row.sub"/></small>
+                                    </span>
+                                    <span class="hd-pill" t-att-class="'pr-' + row.state"><t t-out="row.state_label"/></span>
+                                </button>
+                            </li>
+                            <li t-if="!this.state.data.lists.emergency.length" class="hd-empty">No open emergency cases.</li>
+                        </ul>
+                    </article>
+
+                    <article t-if="this.state.data.lists.admissions" class="hd-card">
+                        <h2>Admitted patients</h2>
+                        <ul class="hd-list">
+                            <li t-foreach="this.state.data.lists.admissions" t-as="row" t-key="row.id">
+                                <button class="hd-row" t-on-click="() => this.openRecord(row.model, row.id)">
+                                    <span class="hd-row-time"><t t-out="row.time"/></span>
+                                    <span class="hd-row-main">
+                                        <b><t t-out="row.title"/></b>
+                                        <small><t t-out="row.sub"/></small>
+                                    </span>
+                                </button>
+                            </li>
+                            <li t-if="!this.state.data.lists.admissions.length" class="hd-empty">No patients are admitted right now.</li>
+                        </ul>
+                    </article>
+
+                    <article t-if="this.state.data.lists.labs" class="hd-card">
+                        <h2>Pending lab tests</h2>
+                        <ul class="hd-list">
+                            <li t-foreach="this.state.data.lists.labs" t-as="row" t-key="row.id">
+                                <button class="hd-row" t-on-click="() => this.openRecord(row.model, row.id)">
+                                    <span class="hd-row-time"><t t-out="row.time"/></span>
+                                    <span class="hd-row-main">
+                                        <b><t t-out="row.title"/></b>
+                                        <small><t t-out="row.sub"/></small>
+                                    </span>
+                                    <span class="hd-pill" t-att-class="row.state === 'urgent' ? 'pr-critical' : 'pr-low'"><t t-out="row.state_label"/></span>
+                                </button>
+                            </li>
+                            <li t-if="!this.state.data.lists.labs.length" class="hd-empty">No lab tests are waiting.</li>
+                        </ul>
+                    </article>
+
+                    <article t-if="this.state.data.lists.stock" class="hd-card">
+                        <h2>Medicines to reorder</h2>
+                        <ul class="hd-list">
+                            <li t-foreach="this.state.data.lists.stock" t-as="row" t-key="row.id">
+                                <button class="hd-row" t-on-click="() => this.openRecord(row.model, row.id)">
+                                    <span class="hd-row-time"><t t-out="row.time"/></span>
+                                    <span class="hd-row-main">
+                                        <b><t t-out="row.title"/></b>
+                                        <small><t t-out="row.sub"/></small>
+                                    </span>
+                                    <span class="hd-pill" t-att-class="'pr-' + row.state"><t t-out="row.state_label"/></span>
+                                </button>
+                            </li>
+                            <li t-if="!this.state.data.lists.stock.length" class="hd-empty">All medicines are above their reorder level.</li>
+                        </ul>
+                    </article>
+                </section>
+
+                <footer class="hd-foot">Updated <t t-out="this.state.updatedAt"/> · refreshes every minute</footer>
+            </t>
+        </div>
+    </t>
+
+</templates>

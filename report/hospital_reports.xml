@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_hospital_a5" model="report.paperformat">
+        <field name="name">Hospital A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_spacing">0</field>
+    </record>
+
+    <record id="action_report_prescription" model="ir.actions.report">
+        <field name="name">Prescription</field>
+        <field name="model">hospital.prescription</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hospital_management.report_prescription_document</field>
+        <field name="print_report_name">'Prescription - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_hospital_a5"/>
+        <field name="binding_model_id" ref="model_hospital_prescription"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_bill" model="ir.actions.report">
+        <field name="name">Hospital Bill</field>
+        <field name="model">hospital.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hospital_management.report_bill_document</field>
+        <field name="print_report_name">'Bill - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_hospital_a5"/>
+        <field name="binding_model_id" ref="model_hospital_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_hospital_header">
+        <div style="display:flex; align-items:center; border-bottom:4px solid #f8ae41; padding-bottom:10px; margin-bottom:18px;">
+            <img src="/hospital_management/static/description/icon.png" style="height:64px; width:64px; margin-right:14px;" alt="Logo"/>
+            <div style="flex:1;">
+                <div style="font-size:22px; font-weight:bold; color:#1c74bb;"><t t-esc="company.name"/></div>
+                <div style="color:#5b6b7b; font-size:11px;">
+                    <span t-if="company.phone" t-esc="company.phone"/>
+                    <span t-if="company.phone and company.email"> | </span>
+                    <span t-if="company.email" t-esc="company.email"/>
+                </div>
+            </div>
+            <div style="text-align:right; font-size:20px; font-weight:bold; color:#1c74bb;"><t t-out="title"/></div>
+        </div>
+    </template>
+
+    <template id="report_prescription_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.env.company"/>
+                <div class="page" style="font-family: sans-serif; font-size:12px; color:#16314a;">
+                    <t t-call="hospital_management.report_hospital_header">
+                        <t t-set="title">Prescription</t>
+                    </t>
+                    <table style="width:100%; margin-bottom:14px;">
+                        <tr>
+                            <td style="width:50%; vertical-align:top;">
+                                <div><strong>Patient:</strong> <span t-field="o.patient_id.name"/></div>
+                                <div><strong>Patient ID:</strong> <span t-field="o.patient_id.patient_code"/></div>
+                                <div t-if="o.patient_id.age"><strong>Age:</strong> <span t-field="o.patient_id.age"/> years</div>
+                            </td>
+                            <td style="width:50%; vertical-align:top; text-align:right;">
+                                <div><strong>Reference:</strong> <span t-field="o.name"/></div>
+                                <div><strong>Date:</strong> <span t-field="o.prescription_date"/></div>
+                                <div><strong>Doctor:</strong> <span t-field="o.doctor_id.name"/></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div t-if="o.diagnosis" style="margin-bottom:12px;"><strong>Diagnosis:</strong> <span t-field="o.diagnosis"/></div>
+                    <table style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#1c74bb; color:#ffffff;">
+                                <th style="padding:6px; text-align:left;">Medicine</th>
+                                <th style="padding:6px; text-align:right;">Qty</th>
+                                <th style="padding:6px; text-align:left;">Dosage</th>
+                                <th style="padding:6px; text-align:left;">Frequency</th>
+                                <th style="padding:6px; text-align:left;">Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.medicine_line_ids" t-as="line">
+                                <tr style="border-bottom:1px solid #d9e4ef;">
+                                    <td style="padding:6px;"><strong t-field="line.medicine_id.name"/>
+                                        <div t-if="line.instructions" style="color:#5b6b7b;" t-field="line.instructions"/></td>
+                                    <td style="padding:6px; text-align:right;"><span t-field="line.quantity"/></td>
+                                    <td style="padding:6px;"><span t-field="line.dosage"/></td>
+                                    <td style="padding:6px;"><span t-field="line.frequency"/></td>
+                                    <td style="padding:6px;"><span t-field="line.duration"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div t-if="o.notes" style="margin-top:14px;"><strong>Notes:</strong> <span t-field="o.notes"/></div>
+                    <div style="margin-top:50px; text-align:right;">
+                        <div style="display:inline-block; border-top:1px solid #16314a; padding-top:4px; min-width:180px; text-align:center;">
+                            <span t-field="o.doctor_id.name"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_bill_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.env.company"/>
+                <div class="page" style="font-family: sans-serif; font-size:12px; color:#16314a;">
+                    <t t-call="hospital_management.report_hospital_header">
+                        <t t-set="title">Bill</t>
+                    </t>
+                    <table style="width:100%; margin-bottom:14px;">
+                        <tr>
+                            <td style="width:50%; vertical-align:top;">
+                                <div><strong>Patient:</strong> <span t-field="o.patient_id.name"/></div>
+                                <div><strong>Patient ID:</strong> <span t-field="o.patient_id.patient_code"/></div>
+                                <div t-if="o.admission_id"><strong>Admission:</strong> <span t-field="o.admission_id.name"/></div>
+                            </td>
+                            <td style="width:50%; vertical-align:top; text-align:right;">
+                                <div><strong>Bill:</strong> <span t-field="o.name"/></div>
+                                <div><strong>Date:</strong> <span t-field="o.bill_date"/></div>
+                                <div><strong>Status:</strong> <span t-field="o.state"/></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <table style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#1c74bb; color:#ffffff;">
+                                <th style="padding:6px; text-align:left;">Description</th>
+                                <th style="padding:6px; text-align:right;">Qty</th>
+                                <th style="padding:6px; text-align:right;">Unit price</th>
+                                <th style="padding:6px; text-align:right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="line">
+                                <tr style="border-bottom:1px solid #d9e4ef;">
+                                    <td style="padding:6px;"><span t-field="line.description"/></td>
+                                    <td style="padding:6px; text-align:right;"><span t-field="line.quantity"/></td>
+                                    <td style="padding:6px; text-align:right;"><span t-field="line.unit_price"/></td>
+                                    <td style="padding:6px; text-align:right;"><span t-field="line.subtotal"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <table style="width:45%; margin-left:auto; margin-top:14px;">
+                        <tr style="background:#fff4de; font-size:15px;">
+                            <td style="padding:8px;"><strong>Total</strong></td>
+                            <td style="padding:8px; text-align:right;"><strong t-field="o.amount"/></td>
+                        </tr>
+                    </table>
+                    <div t-if="o.state == 'paid'" style="margin-top:14px;">
+                        Paid on <span t-field="o.paid_date"/> by <span t-field="o.payment_method"/>.
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
