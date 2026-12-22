@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Construction User Group -->
+    <record id="group_construction_user" model="res.groups">
+        <field name="name">Construction User</field>
+        <field name="implied_ids"
+               eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Construction Manager Group -->
+    <record id="group_construction_manager" model="res.groups">
+        <field name="name">Construction Manager</field>
+        <field name="implied_ids"
+               eval="[(4, ref('group_construction_user'))]"/>
+    </record>
+
+    <!-- Administrators automatically get full construction rights -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids"
+               eval="[(4, ref('anr_construction_management.group_construction_manager'))]"/>
+    </record>
+
+</odoo>

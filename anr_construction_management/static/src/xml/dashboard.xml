@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="anr_construction_management.ConstructionDashboard">
+        <div class="o_cn_dashboard">
+
+            <!-- Header banner -->
+            <header class="cn-header">
+                <div class="cn-header-main">
+                    <div class="cn-brand">
+                        <img class="cn-logo" alt="Rhino Contracting logo"
+                             src="/anr_construction_management/static/src/img/logo.png"/>
+                        <div class="cn-title">
+                            <h1>Construction Management</h1>
+                            <p>
+                                Projects, sites and spending
+                                <span t-if="this.state.lastUpdated" class="cn-updated">
+                                    Updated at <t t-out="this.state.lastUpdated"/>
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cn-controls">
+                        <div class="cn-period" role="group" aria-label="Reporting period">
+                            <t t-foreach="this.periods" t-as="months" t-key="months">
+                                <button type="button"
+                                        t-att-class="{ active: this.state.months === months }"
+                                        t-att-aria-pressed="this.state.months === months"
+                                        t-on-click="() => this.setMonths(months)">
+                                    <t t-out="months"/> months
+                                </button>
+                            </t>
+                        </div>
+
+                        <button type="button" class="cn-btn-ghost"
+                                t-att-disabled="this.state.refreshing"
+                                t-on-click="() => this.loadDashboardData()">
+                            <i class="fa fa-refresh" t-att-class="{ 'fa-spin': this.state.refreshing }"/>
+                            Refresh
+                        </button>
+
+                        <button type="button" class="cn-btn-primary"
+                                t-on-click="() => this.newProject()">
+                            <i class="fa fa-plus"/>
+                            New project
+                        </button>
+                    </div>
+                </div>
+                <div class="cn-hazard" aria-hidden="true"/>
+            </header>
+
+            <!-- Loading -->
+            <t t-if="this.state.loading">
+                <div class="cn-loading">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p>Loading dashboard data</p>
+                </div>
+            </t>
+
+            <!-- Error -->
+            <t t-elif="this.state.error">
+                <div class="cn-error" role="alert">
+                    <strong>The dashboard could not load.</strong>
+                    <span>Check your connection and select Refresh to try again.</span>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div t-att-class="{ 'cn-body': true, 'is-refreshing': this.state.refreshing }">
+
+                    <!-- Navigation and quick actions -->
+                    <nav class="cn-nav" aria-label="Sections">
+                        <button type="button" t-on-click="() => this.openProjects()">
+                            <i class="fa fa-building"/> Projects
+                            <b><t t-out="this.state.data.totals.projects"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openSites()">
+                            <i class="fa fa-map-marker"/> Sites
+                            <b><t t-out="this.state.data.totals.sites"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openContractors()">
+                            <i class="fa fa-users"/> Contractors
+                            <b><t t-out="this.state.data.totals.contractors"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openMaterials()">
+                            <i class="fa fa-cubes"/> Materials
+                            <b><t t-out="this.state.data.totals.materials"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openExpenses()">
+                            <i class="fa fa-money"/> Expenses
+                            <b><t t-out="this.state.data.totals.expenses"/></b>
+                        </button>
+                        <button type="button" t-on-click="() => this.openReports()">
+                            <i class="fa fa-line-chart"/> Reports
+                            <b><t t-out="this.state.data.totals.reports"/></b>
+                        </button>
+                        <span class="cn-nav-spacer"/>
+                        <button type="button" class="cn-nav-add" t-on-click="() => this.newExpense()">
+                            <i class="fa fa-plus"/> Add expense
+                        </button>
+                        <button type="button" class="cn-nav-add" t-on-click="() => this.newReport()">
+                            <i class="fa fa-plus"/> Add report
+                        </button>
+                    </nav>
+
+                    <!-- Key figures -->
+                    <section class="cn-kpis">
+                        <button type="button" class="cn-kpi" t-on-click="() => this.openRunning()">
+                            <span class="kpi-icon"><i class="fa fa-building"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.projects.running"/></span>
+                            <span class="kpi-label">
+                                Projects in progress, <t t-out="this.state.data.projects.on_hold"/> on hold
+                            </span>
+                        </button>
+                        <button type="button" class="cn-kpi" t-on-click="() => this.openOpenProjects()">
+                            <span class="kpi-icon"><i class="fa fa-briefcase"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.projects.budget)"/></span>
+                            <span class="kpi-label">
+                                Open budget, <t t-out="this.formatMoney(this.state.data.projects.spent)"/> spent
+                            </span>
+                        </button>
+                        <button type="button" class="cn-kpi" t-on-click="() => this.openRunning()">
+                            <span class="kpi-icon"><i class="fa fa-tasks"/></span>
+                            <span class="kpi-value"><t t-out="this.formatPercent(this.state.data.projects.progress)"/></span>
+                            <span class="kpi-label">Average progress</span>
+                        </button>
+                        <button type="button" class="cn-kpi kpi-danger" t-on-click="() => this.openDelayed()">
+                            <span class="kpi-icon"><i class="fa fa-clock-o"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.projects.delayed"/></span>
+                            <span class="kpi-label">Delayed projects</span>
+                        </button>
+                        <button type="button" class="cn-kpi kpi-danger" t-on-click="() => this.openOverBudget()">
+                            <span class="kpi-icon"><i class="fa fa-exclamation-triangle"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.projects.over_budget"/></span>
+                            <span class="kpi-label">Projects over budget</span>
+                        </button>
+                        <button type="button" class="cn-kpi kpi-amber" t-on-click="() => this.openPendingExpenses()">
+                            <span class="kpi-icon"><i class="fa fa-check-square-o"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.expenses.pending_amount)"/></span>
+                            <span class="kpi-label">
+                                <t t-out="this.state.data.expenses.pending_count"/> expenses to approve
+                            </span>
+                        </button>
+                        <button type="button" class="cn-kpi" t-on-click="() => this.openUnpaidExpenses()">
+                            <span class="kpi-icon"><i class="fa fa-credit-card"/></span>
+                            <span class="kpi-value kpi-money"><t t-out="this.formatMoney(this.state.data.expenses.unpaid_amount)"/></span>
+                            <span class="kpi-label">
+                                Awaiting payment, <t t-out="this.state.data.expenses.unpaid_count"/> expenses
+                            </span>
+                        </button>
+                        <button type="button" class="cn-kpi kpi-amber" t-on-click="() => this.openOpenMaterials()">
+                            <span class="kpi-icon"><i class="fa fa-truck"/></span>
+                            <span class="kpi-value"><t t-out="this.state.data.materials.open"/></span>
+                            <span class="kpi-label">
+                                Material deliveries due, <t t-out="this.state.data.materials.late"/> late
+                            </span>
+                        </button>
+                    </section>
+
+                    <!-- Spending + cost breakdown -->
+                    <section class="cn-hero">
+
+                        <div class="cn-panel cn-panel-accent">
+                            <div class="cn-panel-head">
+                                <h3>Spending by month</h3>
+                                <span class="cn-muted">
+                                    Last <t t-out="this.state.data.months"/> months, approved and paid
+                                </span>
+                            </div>
+
+                            <div class="cn-totals">
+                                <div>
+                                    <span class="total-value total-red">
+                                        <t t-out="this.formatMoney(this.state.data.expenses.window_total)"/>
+                                    </span>
+                                    <span class="cn-muted">spent in this period</span>
+                                </div>
+                            </div>
+
+                            <svg class="cn-chart" viewBox="0 0 720 240"
+                                 preserveAspectRatio="xMidYMid meet"
+                                 role="img" aria-label="Spending per month">
+                                <t t-foreach="this.state.chart.ticks" t-as="tick" t-key="tick_index">
+                                    <line class="grid-line" x1="48" t-att-y1="tick.y" x2="712" t-att-y2="tick.y"/>
+                                    <text class="axis-label" x="42" t-att-y="tick.y + 4" text-anchor="end">
+                                        <t t-out="tick.label"/>
+                                    </text>
+                                </t>
+
+                                <t t-foreach="this.state.chart.bars" t-as="bar" t-key="bar_index">
+                                    <g class="bar-group">
+                                        <title><t t-out="bar.title"/></title>
+                                        <rect class="bar-hit" t-att-x="bar.slotX" t-att-y="this.state.chart.plotTop"
+                                              t-att-width="bar.slotW" t-att-height="this.state.chart.plotHeight"/>
+                                        <rect class="bar-paid" t-att-x="bar.x" t-att-y="bar.yPaid"
+                                              t-att-width="bar.w" t-att-height="bar.hPaid" rx="2"/>
+                                        <rect class="bar-approved" t-att-x="bar.x" t-att-y="bar.yApproved"
+                                              t-att-width="bar.w" t-att-height="bar.hApproved" rx="2"/>
+                                    </g>
+                                </t>
+
+                                <t t-foreach="this.state.chart.labels" t-as="lbl" t-key="lbl_index">
+                                    <text class="axis-label" t-att-x="lbl.x" y="234" text-anchor="middle">
+                                        <t t-out="lbl.text"/>
+                                    </text>
+                                </t>
+                            </svg>
+
+                            <div class="cn-legend-row">
+                                <span><i class="swatch swatch-paid"/> Paid</span>
+                                <span><i class="swatch swatch-approved"/> Approved, not yet paid</span>
+                            </div>
+                        </div>
+
+                        <div class="cn-panel">
+                            <div class="cn-panel-head">
+                                <h3>Cost by category</h3>
+                                <span class="cn-muted">Same period</span>
+                            </div>
+
+                            <t t-if="!this.state.donut.length">
+                                <p class="cn-empty">
+                                    No approved or paid expenses in this period yet.
+                                </p>
+                            </t>
+
+                            <div class="cn-donut-wrap" t-if="this.state.donut.length">
+                                <svg class="cn-donut" viewBox="0 0 140 140" role="img"
+                                     aria-label="Expenses by category">
+                                    <circle class="donut-track" cx="70" cy="70" r="52"/>
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <circle class="donut-seg" cx="70" cy="70" r="52"
+                                                t-att-stroke="seg.color"
+                                                t-att-stroke-dasharray="seg.dasharray"
+                                                t-att-stroke-dashoffset="seg.offset"
+                                                transform="rotate(-90 70 70)"/>
+                                    </t>
+                                    <text class="donut-total" x="70" y="68" text-anchor="middle">
+                                        <t t-out="this.state.donut.length"/>
+                                    </text>
+                                    <text class="donut-caption" x="70" y="86" text-anchor="middle">categories</text>
+                                </svg>
+
+                                <ul class="cn-legend">
+                                    <t t-foreach="this.state.donut" t-as="seg" t-key="seg.key">
+                                        <li>
+                                            <i class="swatch" t-att-style="'background:' + seg.color"/>
+                                            <span><t t-out="seg.label"/></span>
+                                            <b><t t-out="seg.share"/>%</b>
+                                        </li>
+                                    </t>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Projects in progress -->
+                    <section class="cn-panel">
+                        <div class="cn-panel-head">
+                            <h3>Projects in progress</h3>
+                            <button type="button" class="cn-link" t-on-click="() => this.openOpenProjects()">
+                                View all
+                            </button>
+                        </div>
+
+                        <t t-if="!this.state.data.project_rows.length">
+                            <p class="cn-empty">
+                                No project is in progress. Create a project and select Start Project.
+                            </p>
+                        </t>
+
+                        <ul class="cn-rows">
+                            <t t-foreach="this.state.data.project_rows" t-as="row" t-key="row.id">
+                                <li>
+                                    <div class="cn-row cn-project-row" tabindex="0" role="link"
+                                         t-on-click="() => this.openProject(row.id)"
+                                         t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openProject(row.id))">
+                                        <div class="row-main">
+                                            <span class="row-title"><t t-out="row.name"/></span>
+                                            <span class="row-sub">
+                                                <t t-out="row.client"/>
+                                                <t t-if="row.end_date">, due <t t-out="this.formatDate(row.end_date)"/></t>
+                                            </span>
+                                        </div>
+
+                                        <div class="row-meters">
+                                            <div class="meter">
+                                                <span class="meter-label">
+                                                    Progress <b><t t-out="this.formatPercent(row.progress)"/></b>
+                                                </span>
+                                                <span class="meter-track">
+                                                    <span class="meter-fill meter-dark" t-att-style="this.barWidth(row.progress)"/>
+                                                </span>
+                                            </div>
+                                            <div class="meter">
+                                                <span class="meter-label">
+                                                    Budget used <b><t t-out="this.formatPercent(row.used_pct)"/></b>
+                                                </span>
+                                                <span class="meter-track">
+                                                    <span t-att-class="row.over_budget ? 'meter-fill meter-danger' : 'meter-fill meter-red'"
+                                                          t-att-style="this.barWidth(row.used_pct)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row-side">
+                                            <span t-if="row.delayed" class="pill pill-danger">
+                                                <t t-out="-row.days_remaining"/> days late
+                                            </span>
+                                            <span t-elif="row.over_budget" class="pill pill-danger">Over budget</span>
+                                            <span t-elif="row.state == 'on_hold'" class="pill pill-amber">On hold</span>
+                                            <span t-else="" class="pill pill-ok">
+                                                <t t-out="row.days_remaining"/> days left
+                                            </span>
+                                        </div>
+                                    </div>
+                                </li>
+                            </t>
+                        </ul>
+                    </section>
+
+                    <!-- Approvals + deliveries -->
+                    <section class="cn-split">
+
+                        <div class="cn-panel">
+                            <div class="cn-panel-head">
+                                <h3>Expenses to approve</h3>
+                                <button type="button" class="cn-link" t-on-click="() => this.openPendingExpenses()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.pending_approvals.length">
+                                <p class="cn-empty">
+                                    Nothing is waiting for approval.
+                                </p>
+                            </t>
+
+                            <ul class="cn-rows">
+                                <t t-foreach="this.state.data.pending_approvals" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="cn-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openExpense(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openExpense(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.name"/></span>
+                                                <span class="row-sub">
+                                                    <t t-out="row.project"/>, <t t-out="this.categoryLabel(row.category)"/>
+                                                </span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="row-amount"><t t-out="this.formatMoney(row.amount)"/></span>
+                                                <span class="row-sub"><t t-out="this.formatDate(row.date)"/></span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+
+                        <div class="cn-panel">
+                            <div class="cn-panel-head">
+                                <h3>Material deliveries</h3>
+                                <button type="button" class="cn-link" t-on-click="() => this.openOpenMaterials()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.material_rows.length">
+                                <p class="cn-empty">
+                                    No material is waiting for delivery.
+                                </p>
+                            </t>
+
+                            <ul class="cn-rows">
+                                <t t-foreach="this.state.data.material_rows" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="cn-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openMaterial(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openMaterial(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.name"/></span>
+                                                <span class="row-sub">
+                                                    <t t-out="row.project"/>, <t t-out="this.materialLabel(row.category)"/>
+                                                </span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span t-if="row.late" class="pill pill-danger">Late</span>
+                                                <span t-elif="row.expected" class="pill pill-ok">
+                                                    Due <t t-out="this.formatDate(row.expected)"/>
+                                                </span>
+                                                <span class="row-sub">
+                                                    <t t-out="row.pending"/> <t t-out="this.unitLabel(row.unit)"/> pending
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- Reports + contractors -->
+                    <section class="cn-split">
+
+                        <div class="cn-panel">
+                            <div class="cn-panel-head">
+                                <h3>Latest progress reports</h3>
+                                <button type="button" class="cn-link" t-on-click="() => this.openAwaitingReports()">
+                                    <t t-out="this.state.data.reports.awaiting"/> awaiting approval
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.data.recent_reports.length">
+                                <p class="cn-empty">
+                                    No progress reports have been submitted yet.
+                                </p>
+                            </t>
+
+                            <ul class="cn-rows">
+                                <t t-foreach="this.state.data.recent_reports" t-as="row" t-key="row.id">
+                                    <li>
+                                        <div class="cn-row" tabindex="0" role="link"
+                                             t-on-click="() => this.openReport(row.id)"
+                                             t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openReport(row.id))">
+                                            <div class="row-main">
+                                                <span class="row-title"><t t-out="row.project"/></span>
+                                                <span class="row-sub">
+                                                    <t t-if="row.site"><t t-out="row.site"/>, </t>
+                                                    <t t-out="this.formatDate(row.date)"/>
+                                                </span>
+                                            </div>
+                                            <div class="row-side">
+                                                <span class="row-amount"><t t-out="this.formatPercent(row.progress)"/></span>
+                                                <span t-att-class="row.state == 'approved' ? 'pill pill-ok' : 'pill pill-amber'">
+                                                    <t t-out="this.reportStateLabel(row.state)"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+
+                        <div class="cn-panel">
+                            <div class="cn-panel-head">
+                                <h3>Contractor contracts</h3>
+                                <button type="button" class="cn-link" t-on-click="() => this.openContractors()">
+                                    View all
+                                </button>
+                            </div>
+
+                            <t t-if="!this.state.contractors.length">
+                                <p class="cn-empty">
+                                    Enter a contract amount on a contractor to follow how much of it is used.
+                                </p>
+                            </t>
+
+                            <ol class="cn-top">
+                                <t t-foreach="this.state.contractors" t-as="contractor" t-key="contractor.id">
+                                    <li tabindex="0" role="link"
+                                        t-on-click="() => this.openContractor(contractor.id)"
+                                        t-on-keydown="(ev) => this.onRowKeydown(ev, () => this.openContractor(contractor.id))">
+                                        <div class="top-line">
+                                            <span class="top-name"><t t-out="contractor.name"/></span>
+                                            <span class="top-count">
+                                                <t t-out="this.formatMoney(contractor.committed)"/> of
+                                                <t t-out="this.formatMoney(contractor.contract)"/>
+                                            </span>
+                                        </div>
+                                        <div class="top-track">
+                                            <span t-att-class="contractor.over ? 'top-fill top-fill-danger' : 'top-fill'"
+                                                  t-att-style="this.barWidth(contractor.pct)"/>
+                                        </div>
+                                    </li>
+                                </t>
+                            </ol>
+                        </div>
+                    </section>
+
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

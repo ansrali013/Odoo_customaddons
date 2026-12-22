@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Progress Report List View -->
+    <record id="view_construction_progress_list" model="ir.ui.view">
+        <field name="name">anr.construction.progress.list</field>
+        <field name="model">anr.construction.progress</field>
+        <field name="arch" type="xml">
+            <list string="Progress Reports"
+                  decoration-success="state == 'approved'">
+                <field name="report_code"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="site_id" optional="show"/>
+                <field name="report_date"/>
+                <field name="prepared_by" optional="show"/>
+                <field name="workers_present" optional="hide"/>
+                <field name="progress_percentage" widget="progressbar"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'submitted'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Progress Report Form View -->
+    <record id="view_construction_progress_form" model="ir.ui.view">
+        <field name="name">anr.construction.progress.form</field>
+        <field name="model">anr.construction.progress</field>
+        <field name="arch" type="xml">
+            <form string="Progress Report">
+
+                <header>
+                    <button name="action_submit"
+                            type="object"
+                            string="Submit"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn-primary"
+                            groups="anr_construction_management.group_construction_manager"
+                            invisible="state != 'submitted'"/>
+
+                    <button name="action_set_draft"
+                            type="object"
+                            string="Return to Draft"
+                            invisible="state == 'draft'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,submitted,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Report Title"/>
+                        </h1>
+                        <h3>
+                            <field name="report_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Report Information">
+                            <field name="project_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="site_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="report_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="prepared_by"/>
+                        </group>
+
+                        <group string="Progress">
+                            <field name="progress_percentage"
+                                   widget="progressbar"
+                                   readonly="state != 'draft'"/>
+                            <field name="workers_present"/>
+                            <field name="weather"/>
+                            <field name="approved_by"
+                                   invisible="state != 'approved'"/>
+                            <field name="approved_date"
+                                   invisible="state != 'approved'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Work" name="work">
+                            <group>
+                                <field name="work_completed"/>
+                                <field name="pending_work"/>
+                            </group>
+                        </page>
+
+                        <page string="Issues and Next Steps" name="issues">
+                            <group>
+                                <field name="challenges"/>
+                                <field name="next_steps"/>
+                            </group>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Progress Report Search View -->
+    <record id="view_construction_progress_search" model="ir.ui.view">
+        <field name="name">anr.construction.progress.search</field>
+        <field name="model">anr.construction.progress</field>
+        <field name="arch" type="xml">
+            <search string="Search Progress Reports">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('report_code', 'ilike', self)]"/>
+                <field name="project_id"/>
+                <field name="site_id"/>
+                <field name="prepared_by"/>
+
+                <separator/>
+
+                <filter name="draft"
+                        string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="submitted"
+                        string="Awaiting Approval"
+                        domain="[('state', '=', 'submitted')]"/>
+
+                <filter name="approved"
+                        string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+
+                <group>
+                    <filter name="group_project"
+                            string="Project"
+                            context="{'group_by': 'project_id'}"/>
+
+                    <filter name="group_site"
+                            string="Site"
+                            context="{'group_by': 'site_id'}"/>
+
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_month"
+                            string="Report Month"
+                            context="{'group_by': 'report_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Progress Report Action -->
+    <record id="action_construction_progress" model="ir.actions.act_window">
+        <field name="name">Progress Reports</field>
+        <field name="res_model">anr.construction.progress</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_progress_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Write your first progress report
+            </p>
+            <p>
+                When a manager approves a report, its percentage becomes the
+                current progress of the project and the site.
+            </p>
+        </field>
+    </record>
+
+</odoo>

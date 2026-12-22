@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Project Summary Report -->
+    <record id="action_report_project_summary" model="ir.actions.report">
+        <field name="name">Project Summary</field>
+        <field name="model">anr.construction.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">anr_construction_management.report_project_summary</field>
+        <field name="binding_model_id" ref="model_anr_construction_project"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Project Summary - %s' % (object.project_code)</field>
+    </record>
+
+    <template id="report_project_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Project Summary</h2>
+                        <h4><span t-field="o.name"/> (<span t-field="o.project_code"/>)</h4>
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Client</th>
+                                <td><span t-field="o.client_name"/></td>
+                            </tr>
+                            <tr>
+                                <th>Project Manager</th>
+                                <td><span t-field="o.project_manager"/></td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td><span t-field="o.state"/></td>
+                            </tr>
+                            <tr>
+                                <th>Start Date</th>
+                                <td><span t-field="o.start_date"/></td>
+                            </tr>
+                            <tr>
+                                <th>Expected Completion</th>
+                                <td><span t-field="o.expected_end_date"/></td>
+                            </tr>
+                            <tr t-if="o.actual_end_date">
+                                <th>Actual Completion</th>
+                                <td><span t-field="o.actual_end_date"/></td>
+                            </tr>
+                        </table>
+
+                        <h4>Budget and Progress</h4>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Project Budget</th>
+                                <td>
+                                    <span t-field="o.budget"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Spent to Date</th>
+                                <td>
+                                    <span t-field="o.spent_amount"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Remaining Budget</th>
+                                <td>
+                                    <span t-field="o.remaining_budget"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Budget Used</th>
+                                <td><span t-out="'%.1f' % o.budget_used_pct"/>%</td>
+                            </tr>
+                            <tr>
+                                <th>Work Progress</th>
+                                <td><span t-out="'%.1f' % o.progress"/>%</td>
+                            </tr>
+                        </table>
+
+                        <t t-if="o.site_ids">
+                            <h4>Sites</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Site</th>
+                                        <th>Manager</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.site_ids" t-as="site">
+                                        <td><span t-field="site.site_code"/></td>
+                                        <td><span t-field="site.name"/></td>
+                                        <td><span t-field="site.site_manager"/></td>
+                                        <td><span t-out="'%.0f' % site.progress"/>%</td>
+                                        <td><span t-field="site.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-set="approved_reports"
+                           t-value="o.progress_ids.filtered(lambda r: r.state == 'approved')[:5]"/>
+                        <t t-if="approved_reports">
+                            <h4>Latest Approved Progress Reports</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Report</th>
+                                        <th>Site</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="approved_reports" t-as="report">
+                                        <td><span t-field="report.report_date"/></td>
+                                        <td><span t-field="report.name"/></td>
+                                        <td><span t-field="report.site_id"/></td>
+                                        <td><span t-out="'%.0f' % report.progress_percentage"/>%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Site Progress Report -->
+    <record id="action_report_progress" model="ir.actions.report">
+        <field name="name">Progress Report</field>
+        <field name="model">anr.construction.progress</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">anr_construction_management.report_progress</field>
+        <field name="binding_model_id" ref="model_anr_construction_progress"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Progress Report - %s' % (object.report_code)</field>
+    </record>
+
+    <template id="report_progress">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Site Progress Report</h2>
+                        <h4><span t-field="o.name"/> (<span t-field="o.report_code"/>)</h4>
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Project</th>
+                                <td><span t-field="o.project_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Site</th>
+                                <td><span t-field="o.site_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>Report Date</th>
+                                <td><span t-field="o.report_date"/></td>
+                            </tr>
+                            <tr>
+                                <th>Prepared By</th>
+                                <td><span t-field="o.prepared_by"/></td>
+                            </tr>
+                            <tr>
+                                <th>Progress</th>
+                                <td><span t-out="'%.0f' % o.progress_percentage"/>%</td>
+                            </tr>
+                            <tr>
+                                <th>Workers on Site</th>
+                                <td><span t-field="o.workers_present"/></td>
+                            </tr>
+                            <tr>
+                                <th>Weather</th>
+                                <td><span t-field="o.weather"/></td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    <span t-field="o.state"/>
+                                    <t t-if="o.approved_by">
+                                        by <span t-field="o.approved_by"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <t t-if="o.work_completed">
+                            <h4>Work Completed</h4>
+                            <p><span t-field="o.work_completed"/></p>
+                        </t>
+                        <t t-if="o.pending_work">
+                            <h4>Pending Work</h4>
+                            <p><span t-field="o.pending_work"/></p>
+                        </t>
+                        <t t-if="o.challenges">
+                            <h4>Challenges and Issues</h4>
+                            <p><span t-field="o.challenges"/></p>
+                        </t>
+                        <t t-if="o.next_steps">
+                            <h4>Next Steps</h4>
+                            <p><span t-field="o.next_steps"/></p>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

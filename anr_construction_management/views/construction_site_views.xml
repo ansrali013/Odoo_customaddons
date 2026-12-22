@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Site List View -->
+    <record id="view_construction_site_list" model="ir.ui.view">
+        <field name="name">anr.construction.site.list</field>
+        <field name="model">anr.construction.site</field>
+        <field name="arch" type="xml">
+            <list string="Construction Sites"
+                  decoration-muted="state in ('cancelled', 'completed')">
+                <field name="site_code"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="site_manager"/>
+                <field name="city"/>
+                <field name="start_date" optional="hide"/>
+                <field name="expected_end_date"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'planned'"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'on_hold'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Site Form View -->
+    <record id="view_construction_site_form" model="ir.ui.view">
+        <field name="name">anr.construction.site.form</field>
+        <field name="model">anr.construction.site</field>
+        <field name="arch" type="xml">
+            <form string="Construction Site">
+
+                <header>
+                    <button name="action_activate"
+                            type="object"
+                            string="Activate Site"
+                            class="btn-primary"
+                            invisible="state not in ('planned', 'on_hold')"/>
+
+                    <button name="action_hold"
+                            type="object"
+                            string="Put On Hold"
+                            invisible="state != 'active'"/>
+
+                    <button name="action_complete"
+                            type="object"
+                            string="Mark Completed"
+                            class="btn-primary"
+                            invisible="state != 'active'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state in ('completed', 'cancelled')"/>
+
+                    <button name="action_reset_planned"
+                            type="object"
+                            string="Set to Planned"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="planned,active,on_hold,completed"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_reports"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-line-chart">
+                            <field name="report_count" widget="statinfo" string="Reports"/>
+                        </button>
+                        <button name="action_view_materials"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-cubes">
+                            <field name="material_count" widget="statinfo" string="Materials"/>
+                        </button>
+                        <button name="action_view_expenses"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money">
+                            <field name="expense_count" widget="statinfo" string="Expenses"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Site Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Site Information">
+                            <field name="site_code" readonly="1"/>
+                            <field name="project_id"/>
+                            <field name="site_manager"/>
+                            <field name="site_area"/>
+                            <field name="progress" widget="progressbar"/>
+                            <field name="active"/>
+                        </group>
+
+                        <group string="Schedule">
+                            <field name="start_date"/>
+                            <field name="expected_end_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Location">
+                        <group>
+                            <field name="street"/>
+                            <field name="city"/>
+                            <field name="state_id"/>
+                        </group>
+                        <group>
+                            <field name="country_id"/>
+                            <field name="zip_code"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Progress Reports" name="reports">
+                            <field name="progress_ids" readonly="1">
+                                <list>
+                                    <field name="report_code"/>
+                                    <field name="name"/>
+                                    <field name="report_date"/>
+                                    <field name="progress_percentage" widget="progressbar"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Site Search View -->
+    <record id="view_construction_site_search" model="ir.ui.view">
+        <field name="name">anr.construction.site.search</field>
+        <field name="model">anr.construction.site</field>
+        <field name="arch" type="xml">
+            <search string="Search Sites">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('site_code', 'ilike', self)]"/>
+                <field name="project_id"/>
+                <field name="site_manager"/>
+                <field name="city"/>
+
+                <separator/>
+
+                <filter name="planned"
+                        string="Planned"
+                        domain="[('state', '=', 'planned')]"/>
+
+                <filter name="active_sites"
+                        string="Active"
+                        domain="[('state', '=', 'active')]"/>
+
+                <filter name="on_hold"
+                        string="On Hold"
+                        domain="[('state', '=', 'on_hold')]"/>
+
+                <filter name="completed"
+                        string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+
+                <group>
+                    <filter name="group_project"
+                            string="Project"
+                            context="{'group_by': 'project_id'}"/>
+
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_manager"
+                            string="Site Manager"
+                            context="{'group_by': 'site_manager'}"/>
+
+                    <filter name="group_city"
+                            string="City"
+                            context="{'group_by': 'city'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Site Action -->
+    <record id="action_construction_sites" model="ir.actions.act_window">
+        <field name="name">Construction Sites</field>
+        <field name="res_model">anr.construction.site</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_site_search"/>
+    </record>
+
+</odoo>

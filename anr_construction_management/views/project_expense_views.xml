@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Expense List View -->
+    <record id="view_construction_expense_list" model="ir.ui.view">
+        <field name="name">anr.construction.expense.list</field>
+        <field name="model">anr.construction.expense</field>
+        <field name="arch" type="xml">
+            <list string="Project Expenses"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'paid'">
+                <field name="expense_code"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="site_id" optional="hide"/>
+                <field name="contractor_id" optional="show"/>
+                <field name="expense_category"/>
+                <field name="expense_date"/>
+                <field name="amount" sum="Total"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Expense Form View -->
+    <record id="view_construction_expense_form" model="ir.ui.view">
+        <field name="name">anr.construction.expense.form</field>
+        <field name="model">anr.construction.expense</field>
+        <field name="arch" type="xml">
+            <form string="Project Expense">
+
+                <header>
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_mark_paid"
+                            type="object"
+                            string="Mark as Paid"
+                            class="btn-primary"
+                            invisible="state != 'approved'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state not in ('draft', 'approved')"/>
+
+                    <button name="action_set_draft"
+                            type="object"
+                            string="Set to Draft"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,approved,paid"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Expense Description"/>
+                        </h1>
+                        <h3>
+                            <field name="expense_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Expense Information">
+                            <field name="project_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="site_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="contractor_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="expense_category"/>
+                        </group>
+
+                        <group string="Amount">
+                            <field name="expense_date"/>
+                            <field name="amount"
+                                   readonly="state != 'draft'"/>
+                            <field name="payment_method"/>
+                            <field name="reference"/>
+                        </group>
+                    </group>
+
+                    <group string="Approval"
+                           invisible="state == 'draft'">
+                        <group>
+                            <field name="approved_by"/>
+                            <field name="approved_date"/>
+                        </group>
+                        <group>
+                            <field name="paid_date"
+                                   invisible="not paid_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Additional Details" name="details">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Expense Search View -->
+    <record id="view_construction_expense_search" model="ir.ui.view">
+        <field name="name">anr.construction.expense.search</field>
+        <field name="model">anr.construction.expense</field>
+        <field name="arch" type="xml">
+            <search string="Search Expenses">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('expense_code', 'ilike', self)]"/>
+                <field name="project_id"/>
+                <field name="site_id"/>
+                <field name="contractor_id"/>
+
+                <separator/>
+
+                <filter name="to_approve"
+                        string="To Approve"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="awaiting_payment"
+                        string="Approved, Not Paid"
+                        domain="[('state', '=', 'approved')]"/>
+
+                <filter name="paid"
+                        string="Paid"
+                        domain="[('state', '=', 'paid')]"/>
+
+                <separator/>
+
+                <filter name="this_month"
+                        string="This Month"
+                        domain="[('expense_date', '&gt;=', context_today().strftime('%Y-%m-01')),
+                                 ('expense_date', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+
+                <group>
+                    <filter name="group_project"
+                            string="Project"
+                            context="{'group_by': 'project_id'}"/>
+
+                    <filter name="group_category"
+                            string="Category"
+                            context="{'group_by': 'expense_category'}"/>
+
+                    <filter name="group_contractor"
+                            string="Contractor"
+                            context="{'group_by': 'contractor_id'}"/>
+
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_month"
+                            string="Expense Month"
+                            context="{'group_by': 'expense_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Expense Action -->
+    <record id="action_construction_expenses" model="ir.actions.act_window">
+        <field name="name">Project Expenses</field>
+        <field name="res_model">anr.construction.expense</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_expense_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record your first project expense
+            </p>
+            <p>
+                Approved and paid expenses count against the project budget
+                and the contractor's contract amount.
+            </p>
+        </field>
+    </record>
+
+</odoo>

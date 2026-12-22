@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Main Construction Menu -->
+    <menuitem id="menu_construction_root"
+              name="Construction Management"
+              sequence="10"
+              web_icon="anr_construction_management,static/description/icon.png"
+              groups="anr_construction_management.group_construction_user"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_construction_dashboard"
+              name="Dashboard"
+              parent="menu_construction_root"
+              action="action_construction_dashboard"
+              sequence="5"/>
+
+    <!-- Project Management -->
+    <menuitem id="menu_construction_projects"
+              name="Projects"
+              parent="menu_construction_root"
+              action="action_construction_projects"
+              sequence="10"/>
+
+    <!-- Site Management -->
+    <menuitem id="menu_construction_sites"
+              name="Construction Sites"
+              parent="menu_construction_root"
+              action="action_construction_sites"
+              sequence="20"/>
+
+    <!-- Contractor Management -->
+    <menuitem id="menu_construction_contractors"
+              name="Contractors"
+              parent="menu_construction_root"
+              action="action_construction_contractors"
+              sequence="30"/>
+
+    <!-- Material Management -->
+    <menuitem id="menu_construction_materials"
+              name="Material Requirements"
+              parent="menu_construction_root"
+              action="action_construction_materials"
+              sequence="40"/>
+
+    <!-- Expense Management -->
+    <menuitem id="menu_construction_expenses"
+              name="Project Expenses"
+              parent="menu_construction_root"
+              action="action_construction_expenses"
+              sequence="50"/>
+
+    <!-- Progress Reports -->
+    <menuitem id="menu_construction_progress"
+              name="Progress Reports"
+              parent="menu_construction_root"
+              action="action_construction_progress"
+              sequence="60"/>
+
+</odoo>

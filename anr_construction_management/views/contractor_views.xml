@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Contractor List View -->
+    <record id="view_construction_contractor_list" model="ir.ui.view">
+        <field name="name">anr.construction.contractor.list</field>
+        <field name="model">anr.construction.contractor</field>
+        <field name="arch" type="xml">
+            <list string="Contractors"
+                  decoration-danger="balance_amount &lt; 0 and contract_amount &gt; 0">
+                <field name="contractor_code"/>
+                <field name="name"/>
+                <field name="company_name" optional="show"/>
+                <field name="specialization"/>
+                <field name="phone" optional="show"/>
+                <field name="email" optional="hide"/>
+                <field name="rating" widget="priority" optional="show"/>
+                <field name="contract_amount"/>
+                <field name="committed_amount" optional="show"/>
+                <field name="balance_amount"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Contractor Form View -->
+    <record id="view_construction_contractor_form" model="ir.ui.view">
+        <field name="name">anr.construction.contractor.form</field>
+        <field name="model">anr.construction.contractor</field>
+        <field name="arch" type="xml">
+            <form string="Contractor">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_projects"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-building">
+                            <field name="project_count" widget="statinfo" string="Projects"/>
+                        </button>
+                        <button name="action_view_expenses"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money">
+                            <field name="expense_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon"
+                            title="Archived"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Contractor Name"/>
+                        </h1>
+                        <h3>
+                            <field name="contractor_code" readonly="1"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Contact Information">
+                            <field name="company_name"/>
+                            <field name="email" widget="email"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="mobile" widget="phone"/>
+                        </group>
+
+                        <group string="Work">
+                            <field name="specialization"/>
+                            <field name="rating" widget="priority"/>
+                            <field name="project_ids" widget="many2many_tags"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Contract">
+                            <field name="contract_amount"/>
+                            <field name="committed_amount"/>
+                            <field name="paid_amount"/>
+                            <field name="balance_amount"/>
+                        </group>
+
+                        <group string="Address">
+                            <field name="street"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Payments and Expenses" name="expenses">
+                            <field name="expense_ids" readonly="1">
+                                <list>
+                                    <field name="expense_code"/>
+                                    <field name="name"/>
+                                    <field name="project_id"/>
+                                    <field name="expense_date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Contractor Search View -->
+    <record id="view_construction_contractor_search" model="ir.ui.view">
+        <field name="name">anr.construction.contractor.search</field>
+        <field name="model">anr.construction.contractor</field>
+        <field name="arch" type="xml">
+            <search string="Search Contractors">
+                <field name="name"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('contractor_code', 'ilike', self), ('company_name', 'ilike', self)]"/>
+                <field name="specialization"/>
+                <field name="project_ids"/>
+
+                <separator/>
+
+                <filter name="with_contract"
+                        string="With a Contract"
+                        domain="[('contract_amount', '&gt;', 0)]"/>
+
+                <filter name="over_contract"
+                        string="Over Contract Amount"
+                        domain="[('contract_amount', '&gt;', 0), ('balance_amount', '&lt;', 0)]"/>
+
+                <filter name="archived"
+                        string="Archived"
+                        domain="[('active', '=', False)]"/>
+
+                <group>
+                    <filter name="group_specialization"
+                            string="Specialization"
+                            context="{'group_by': 'specialization'}"/>
+
+                    <filter name="group_rating"
+                            string="Rating"
+                            context="{'group_by': 'rating'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Contractor Action -->
+    <record id="action_construction_contractors" model="ir.actions.act_window">
+        <field name="name">Contractors</field>
+        <field name="res_model">anr.construction.contractor</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_contractor_search"/>
+    </record>
+
+</odoo>

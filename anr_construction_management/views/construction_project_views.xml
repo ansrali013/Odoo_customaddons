@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Project List View -->
+    <record id="view_construction_project_list" model="ir.ui.view">
+        <field name="name">anr.construction.project.list</field>
+        <field name="model">anr.construction.project</field>
+        <field name="arch" type="xml">
+            <list string="Construction Projects"
+                  decoration-danger="is_delayed or is_over_budget"
+                  decoration-muted="state in ('cancelled', 'completed')">
+                <field name="project_code"/>
+                <field name="name"/>
+                <field name="client_name"/>
+                <field name="project_manager" optional="show"/>
+                <field name="start_date" optional="hide"/>
+                <field name="expected_end_date"/>
+                <field name="budget"/>
+                <field name="spent_amount" optional="show"/>
+                <field name="budget_used_pct" widget="progressbar" optional="show"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="is_delayed" column_invisible="1"/>
+                <field name="is_over_budget" column_invisible="1"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'in_progress'"
+                       decoration-warning="state == 'on_hold'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Project Form View -->
+    <record id="view_construction_project_form" model="ir.ui.view">
+        <field name="name">anr.construction.project.form</field>
+        <field name="model">anr.construction.project</field>
+        <field name="arch" type="xml">
+            <form string="Construction Project">
+
+                <header>
+                    <button name="action_start"
+                            type="object"
+                            string="Start Project"
+                            class="btn-primary"
+                            invisible="state not in ('draft', 'on_hold')"/>
+
+                    <button name="action_hold"
+                            type="object"
+                            string="Put On Hold"
+                            invisible="state != 'in_progress'"/>
+
+                    <button name="action_complete"
+                            type="object"
+                            string="Mark Completed"
+                            class="btn-primary"
+                            invisible="state not in ('in_progress', 'on_hold')"/>
+
+                    <button name="action_reopen"
+                            type="object"
+                            string="Reopen"
+                            groups="anr_construction_management.group_construction_manager"
+                            invisible="state != 'completed'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state in ('completed', 'cancelled')"/>
+
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Set to Draft"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,in_progress,on_hold,completed"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sites"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-map-marker">
+                            <field name="site_count" widget="statinfo" string="Sites"/>
+                        </button>
+                        <button name="action_view_expenses"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money">
+                            <field name="expense_count" widget="statinfo" string="Expenses"/>
+                        </button>
+                        <button name="action_view_materials"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-cubes">
+                            <field name="material_count" widget="statinfo" string="Materials"/>
+                        </button>
+                        <button name="action_view_reports"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-line-chart">
+                            <field name="report_count" widget="statinfo" string="Reports"/>
+                        </button>
+                        <button name="action_view_contractors"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-users">
+                            <field name="contractor_count" widget="statinfo" string="Contractors"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon"
+                            title="Archived"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Project Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Project Information">
+                            <field name="project_code" readonly="1"/>
+                            <field name="client_name"/>
+                            <field name="project_manager"/>
+                            <field name="active"/>
+                        </group>
+
+                        <group string="Project Dates">
+                            <field name="start_date"/>
+                            <field name="expected_end_date"/>
+                            <field name="actual_end_date"
+                                   invisible="state != 'completed'"/>
+                            <field name="days_remaining"
+                                   invisible="state not in ('in_progress', 'on_hold')"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Budget">
+                            <field name="budget"/>
+                            <field name="spent_amount"/>
+                            <field name="paid_amount"/>
+                            <field name="remaining_budget"/>
+                            <field name="budget_used_pct" widget="progressbar"/>
+                        </group>
+
+                        <group string="Progress">
+                            <field name="progress" widget="progressbar"/>
+                            <field name="is_delayed" invisible="1"/>
+                            <field name="is_over_budget" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+
+                        <page string="Sites" name="sites">
+                            <field name="site_ids" readonly="1">
+                                <list>
+                                    <field name="site_code"/>
+                                    <field name="name"/>
+                                    <field name="site_manager"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Expenses" name="expenses">
+                            <field name="expense_ids" readonly="1">
+                                <list>
+                                    <field name="expense_code"/>
+                                    <field name="name"/>
+                                    <field name="expense_category"/>
+                                    <field name="expense_date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Progress Reports" name="reports">
+                            <field name="progress_ids" readonly="1">
+                                <list>
+                                    <field name="report_code"/>
+                                    <field name="name"/>
+                                    <field name="site_id"/>
+                                    <field name="report_date"/>
+                                    <field name="progress_percentage" widget="progressbar"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Project Search View -->
+    <record id="view_construction_project_search" model="ir.ui.view">
+        <field name="name">anr.construction.project.search</field>
+        <field name="model">anr.construction.project</field>
+        <field name="arch" type="xml">
+            <search string="Search Projects">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('project_code', 'ilike', self)]"/>
+                <field name="client_name"/>
+                <field name="project_manager"/>
+
+                <separator/>
+
+                <filter name="in_progress"
+                        string="In Progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+
+                <filter name="on_hold"
+                        string="On Hold"
+                        domain="[('state', '=', 'on_hold')]"/>
+
+                <filter name="completed"
+                        string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+
+                <separator/>
+
+                <filter name="delayed"
+                        string="Delayed"
+                        domain="[('is_delayed', '=', True)]"/>
+
+                <filter name="over_budget"
+                        string="Over Budget"
+                        domain="[('is_over_budget', '=', True)]"/>
+
+                <separator/>
+
+                <filter name="archived"
+                        string="Archived"
+                        domain="[('active', '=', False)]"/>
+
+                <group>
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_manager"
+                            string="Project Manager"
+                            context="{'group_by': 'project_manager'}"/>
+
+                    <filter name="group_client"
+                            string="Client"
+                            context="{'group_by': 'client_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Project Action -->
+    <record id="action_construction_projects" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">anr.construction.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_project_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first construction project
+            </p>
+            <p>
+                Set the budget and dates, then add sites, expenses and
+                progress reports. Spending and progress are tracked
+                automatically.
+            </p>
+        </field>
+    </record>
+
+</odoo>

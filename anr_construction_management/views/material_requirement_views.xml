@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Material List View -->
+    <record id="view_construction_material_list" model="ir.ui.view">
+        <field name="name">anr.construction.material.list</field>
+        <field name="model">anr.construction.material</field>
+        <field name="arch" type="xml">
+            <list string="Material Requirements"
+                  decoration-danger="is_late"
+                  decoration-muted="state == 'cancelled'">
+                <field name="material_code"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="site_id" optional="show"/>
+                <field name="material_category"/>
+                <field name="quantity_required"/>
+                <field name="quantity_received"/>
+                <field name="quantity_pending" optional="show"/>
+                <field name="unit"/>
+                <field name="expected_date" optional="show"/>
+                <field name="total_cost" sum="Total"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'requested'"
+                       decoration-warning="state == 'partially_received'"
+                       decoration-success="state == 'received'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Material Form View -->
+    <record id="view_construction_material_form" model="ir.ui.view">
+        <field name="name">anr.construction.material.form</field>
+        <field name="model">anr.construction.material</field>
+        <field name="arch" type="xml">
+            <form string="Material Requirement">
+
+                <header>
+                    <button name="action_request"
+                            type="object"
+                            string="Request Material"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_receive"
+                            type="object"
+                            string="Register Receipt"
+                            class="btn-primary"
+                            invisible="state not in ('requested', 'partially_received')"/>
+
+                    <button name="action_create_expense"
+                            type="object"
+                            string="Create Expense"
+                            invisible="state not in ('partially_received', 'received') or expense_id"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state not in ('draft', 'requested')"/>
+
+                    <button name="action_set_draft"
+                            type="object"
+                            string="Set to Draft"
+                            invisible="state != 'cancelled'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,requested,partially_received,received"/>
+                </header>
+
+                <sheet>
+                    <widget name="web_ribbon"
+                            title="Late"
+                            bg_color="text-bg-danger"
+                            invisible="not is_late"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Material Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Material Information">
+                            <field name="is_late" invisible="1"/>
+                            <field name="material_code" readonly="1"/>
+                            <field name="project_id"
+                                   readonly="state not in ('draft', 'requested')"/>
+                            <field name="site_id"/>
+                            <field name="material_category"/>
+                            <field name="supplier_name"/>
+                        </group>
+
+                        <group string="Quantity and Cost">
+                            <field name="unit"/>
+                            <field name="quantity_required"
+                                   readonly="state in ('received', 'cancelled')"/>
+                            <field name="quantity_received"/>
+                            <field name="quantity_pending"/>
+                            <field name="unit_price"/>
+                            <field name="total_cost"/>
+                            <field name="received_cost"/>
+                        </group>
+                    </group>
+
+                    <group string="Dates">
+                        <group>
+                            <field name="request_date"/>
+                            <field name="expected_date"/>
+                        </group>
+                        <group>
+                            <field name="last_receipt_date"
+                                   invisible="not last_receipt_date"/>
+                            <field name="expense_id"
+                                   invisible="not expense_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Material Search View -->
+    <record id="view_construction_material_search" model="ir.ui.view">
+        <field name="name">anr.construction.material.search</field>
+        <field name="model">anr.construction.material</field>
+        <field name="arch" type="xml">
+            <search string="Search Materials">
+                <field name="name"
+                       filter_domain="['|', ('name', 'ilike', self), ('material_code', 'ilike', self)]"/>
+                <field name="project_id"/>
+                <field name="site_id"/>
+                <field name="supplier_name"/>
+
+                <separator/>
+
+                <filter name="draft"
+                        string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+
+                <filter name="awaiting_delivery"
+                        string="Awaiting Delivery"
+                        domain="[('state', 'in', ('requested', 'partially_received'))]"/>
+
+                <filter name="received"
+                        string="Received"
+                        domain="[('state', '=', 'received')]"/>
+
+                <separator/>
+
+                <filter name="late"
+                        string="Late Delivery"
+                        domain="[('is_late', '=', True)]"/>
+
+                <group>
+                    <filter name="group_project"
+                            string="Project"
+                            context="{'group_by': 'project_id'}"/>
+
+                    <filter name="group_category"
+                            string="Category"
+                            context="{'group_by': 'material_category'}"/>
+
+                    <filter name="group_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+
+                    <filter name="group_supplier"
+                            string="Supplier"
+                            context="{'group_by': 'supplier_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Material Action -->
+    <record id="action_construction_materials" model="ir.actions.act_window">
+        <field name="name">Material Requirements</field>
+        <field name="res_model">anr.construction.material</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_material_search"/>
+    </record>
+
+    <!-- Register Receipt Wizard -->
+    <record id="view_construction_material_receive_form" model="ir.ui.view">
+        <field name="name">anr.construction.material.receive.form</field>
+        <field name="model">anr.construction.material.receive</field>
+        <field name="arch" type="xml">
+            <form string="Register Receipt">
+                <group>
+                    <group>
+                        <field name="material_id"/>
+                        <field name="quantity_pending"/>
+                        <field name="quantity"/>
+                    </group>
+                    <group>
+                        <field name="receipt_date"/>
+                        <field name="note"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_confirm"
+                            string="Register Receipt"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
